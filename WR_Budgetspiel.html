@@ -1,0 +1,275 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mein erstes eigenes Geld – Budgetspiel</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap"><style>
+*{box-sizing:border-box}
+:root{--blau:#2E75B6;--gruen:#1E8449;--rot:#C00000;--orange:#D35400;--rand:#222}
+body{margin:0;font-family:"Comic Sans MS","Comic Neue",cursive;background:#F4F7FB;color:#222;font-size:19px;line-height:1.45}
+.wrap{max-width:1100px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:24px;margin:4px 0 12px;padding:8px 16px;background:#F2F2F2;border:2px solid var(--rand);border-radius:14px;display:inline-block}
+h2{font-size:21px;margin:0 0 8px}
+.box{background:#fff;border:2px solid var(--rand);border-radius:14px;padding:12px 16px;margin:12px 0}
+.btn{font-family:inherit;font-size:18px;padding:9px 16px;border-radius:12px;border:2px solid #222;background:#fff;cursor:pointer;margin:4px 6px 4px 0;min-height:44px;color:#222;text-align:left}
+.btn.main{background:#222;color:#fff}.btn.sel{background:#EAF2FB;border-color:var(--blau);box-shadow:0 0 0 3px #9DC3E6}
+.btn:disabled{opacity:.5;cursor:default}
+.wahl{display:flex;flex-direction:column;gap:2px}
+.wahl .btn{width:100%;display:flex;justify-content:space-between;gap:12px}
+.wahl .btn b{white-space:nowrap}
+.layout{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:860px){.layout{grid-template-columns:1.5fr 1fr;align-items:start}.konto{position:sticky;top:10px}}
+.konto{background:#fff;border:2px solid var(--rand);border-radius:14px;padding:10px 14px}
+.konto table{width:100%;border-collapse:collapse;font-size:16px}
+.konto td{padding:2px 0}.konto td:last-child{text-align:right;white-space:nowrap}
+.plus{color:var(--gruen)}.minus{color:var(--rot)}
+.saldo{font-size:30px;font-weight:bold;text-align:center;margin:4px 0}
+.anzeige{background:#FFFBEA;border:2px dashed #BF9000;border-radius:12px;padding:10px 14px;max-width:520px}
+.anzeige .preis{font-size:24px;font-weight:bold;color:var(--rot)}
+.frage{font-size:23px;font-weight:bold;margin:14px 0 6px}
+.karten{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.karte{border:2px solid #222;border-radius:14px;padding:10px 14px;background:#fff;cursor:pointer;font-family:inherit;font-size:18px;text-align:left}
+.karte:hover{background:#EAF2FB}.karte .geld{font-size:24px;font-weight:bold;display:block;margin-top:4px}
+.treppe td{padding:3px 10px 3px 0}.treppe td:last-child{text-align:right}
+.treppe tr.summe td{border-top:2px solid #222;font-weight:bold}
+.ereignis{border:3px solid var(--orange);background:#FFF5EC}
+.monat{display:flex;gap:6px;margin:6px 0 10px}.monat span{flex:1;text-align:center;padding:4px;border:2px solid #7F7F7F;border-radius:10px;font-size:16px;background:#fff}
+.monat span.akt{border-color:var(--blau);background:#EAF2FB;font-weight:bold}.monat span.fertig{border-color:var(--gruen);color:var(--gruen)}
+.klein{font-size:15px;color:#555}
+.hinweis{background:#FFF2CC;border:2px solid #F4B400;border-radius:10px;padding:6px 10px;margin:8px 0}
+.warn{background:#FBE4E4;border:2px solid var(--rot);border-radius:10px;padding:6px 10px;margin:8px 0}
+.ende{border-color:var(--gruen);background:#E2F4E8}
+input[type=number]{font-family:inherit;font-size:20px;width:130px;padding:4px 8px;border:2px solid var(--blau);border-radius:8px}
+.check{display:flex;align-items:center;gap:10px;margin:4px 0;font-size:18px;cursor:pointer;border:2px solid #7F7F7F;border-radius:12px;padding:6px 10px;background:#fff}
+.check input{width:24px;height:24px}
+.legende div{display:flex;align-items:center;gap:8px;font-size:16px}.legende i{width:16px;height:16px;border-radius:4px;display:inline-block}
+.vgl td{padding:3px 12px 3px 0}
+</style></head><body><div class="wrap" id="app"></div><script>
+// ---------- Zahlen (Quellen siehe Lösung der Lehrkraft) ----------
+// Ausbildungsvergütungen: BIBB, tarifliche Ausbildungsvergütungen 2025, Westdeutschland, 1. Ausbildungsjahr
+const BERUFE=[
+ {id:"fri",name:"Friseur/-in",brutto:623,info:"Handwerk, 3 Jahre"},
+ {id:"kfz",name:"Kfz-Mechatroniker/-in",brutto:1092,info:"Handwerk, 3,5 Jahre"},
+ {id:"ind",name:"Industriekaufmann/-frau",brutto:1196,info:"Industrie, 3 Jahre"}];
+const SV=0.2115;          // Arbeitnehmeranteil Sozialversicherung 2026 (KV 7,3 + Zusatz 1,45, PV 1,8, RV 9,3, AV 1,3)
+const KINDERGELD=259;     // 2026
+const START=300;          // Erspartes
+const SONST=60;           // Drogerie und Kleidung, fest
+const NEUN=new URLSearchParams(location.search).get("klasse")==="9";
+const MONATE=["Oktober","November","Dezember"];
+const KAT={wohnen:["Wohnen","#2E75B6"],mobil:["Mobilität","#7030A0"],handy:["Handy","#00897B"],essen:["Essen","#D35400"],
+ freizeit:["Freizeit","#C2185B"],sonst:["Drogerie, Kleidung","#7F7F7F"],extra:["Extras und Pech","#BF9000"],kredit:["Raten, später zahlen, Zinsen","#C00000"]};
+
+const S={schritt:"start",ja:null,schaetz:null,beruf:null,wohnen:null,mobil:null,handy:null,essen:null,freizeit:[],
+ konto:START,buch:[],sum:{},monat:0,ev:0,zuschuss:0,raten:0,ratenRest:0,bnpl:0,fehl:0};
+
+function netto(b){return b.brutto-Math.round(b.brutto*SV);}
+function eur(n,ohneCent){const v=Math.abs(n).toLocaleString("de-DE",{minimumFractionDigits:ohneCent?0:2,maximumFractionDigits:ohneCent?0:2});return (n<0?"−":"")+v+" €";}
+function el(t,c,h){const x=document.createElement(t);if(c)x.className=c;if(h!=null)x.innerHTML=h;return x;}
+function btn(txt,fn,cls){const b=el("button","btn"+(cls?" "+cls:""),txt);b.onclick=fn;return b;}
+
+// ---------- feste Entscheidungen ----------
+const WOHNEN=[
+ {id:"eltern",t:"Bei den Eltern wohnen bleiben",d:"Du gibst daheim Kostgeld ab (Essen zu Hause inklusive).",k:150},
+ {id:"wg",t:"WG-Zimmer in Mainburg",d:"16 m², warm, mit Strom, Internet und Rundfunkbeitrag-Anteil.",k:420},
+ {id:"whg",t:"Eigene 1-Zimmer-Wohnung",d:"Warmmiete 560 €, Strom und Internet 70 €, Rundfunkbeitrag 18,36 €.",k:648.36}];
+const MOBIL=[
+ {id:"rad",t:"Fahrrad",d:"Kostet nichts. Bei Regen und Schnee wird es ungemütlich.",k:0},
+ {id:"ticket",t:"Deutschlandticket für Azubis",d:"In Bayern für Azubis ermäßigt. Gilt auch für den Bus.",k:43},
+ {id:"auto",t:"Gebrauchtes Auto vom Opa",d:"Geschenkt! Aber Versicherung, Steuer und Sprit zahlst du.",k:230,nur9:true},
+ {id:"roller",t:"Roller (50 ccm) vom Cousin",d:"Geschenkt! Führerschein AM hast du. Versicherungskennzeichen und Sprit zahlst du.",k:45,nur8:true}].filter(o=>NEUN?!o.nur8:!o.nur9);
+const HANDY=[
+ {id:"prepaid",t:"Altes Handy + Prepaid-Karte",d:"Reicht zum Chatten und Surfen.",k:10},
+ {id:"vertrag",t:"Vertrag mit neuem Smartphone",d:"Neuestes Modell, Laufzeit 24 Monate.",k:45}];
+function essenOpt(){return S.wohnen==="eltern"?[
+ {id:"brotzeit",t:"Brotzeit von daheim mitnehmen",d:"Mittags in der Arbeit und in der Berufsschule.",k:30},
+ {id:"imbiss",t:"Bäcker, Imbiss und Lieferdienst",d:"Mittags kaufen, abends manchmal bestellen.",k:150}]:[
+ {id:"kochen",t:"Selbst einkaufen und kochen",d:"Mit Brotzeit für die Arbeit.",k:220},
+ {id:"bestellen",t:"Oft bestellen und essen gehen",d:"Kochen ist nicht so deins.",k:380}];}
+const FREIZEIT=[{id:"fit",t:"Fitnessstudio",k:25},{id:"stream",t:"Zwei Streamingdienste",k:20},
+ {id:"aus",t:"Am Wochenende weggehen",k:80},{id:"game",t:"Ingame-Käufe und Spiele",k:20}];
+
+function fixListe(){
+ const L=[];const f=(arr,id)=>arr.find(o=>o.id===id);
+ if(S.wohnen)L.push(["Wohnen: "+f(WOHNEN,S.wohnen).t,f(WOHNEN,S.wohnen).k,"wohnen"]);
+ if(S.mobil)L.push(["Mobilität: "+f(MOBIL,S.mobil).t,f(MOBIL,S.mobil).k,"mobil"]);
+ if(S.handy)L.push(["Handy: "+f(HANDY,S.handy).t,f(HANDY,S.handy).k,"handy"]);
+ if(S.essen)L.push(["Essen: "+f(essenOpt(),S.essen).t,f(essenOpt(),S.essen).k,"essen"]);
+ S.freizeit.forEach(id=>{const o=f(FREIZEIT,id);L.push(["Freizeit: "+o.t,o.k,"freizeit"]);});
+ if(S.beruf)L.push(["Drogerie und Kleidung",SONST,"sonst"]);
+ return L;}
+function einnahmen(){const b=BERUFE.find(x=>x.id===S.beruf);return b?netto(b)+KINDERGELD+S.zuschuss:0;}
+
+// ---------- Ereignisse (für alle gleich, feste Reihenfolge) ----------
+const EV=[
+ {m:0,wenn:()=>S.wohnen==="whg",titel:"Einzug!",text:"Deine Wohnung ist leer. Du brauchst Bett, Schrank, Geschirr und einen Topf.",
+  opt:[["Alles neu im Möbelhaus",-600,"extra"],["Gebraucht über Kleinanzeigen",-200,"extra"],["Bei Familie und Freunden zusammensuchen",-50,"extra"]]},
+ {m:0,wenn:()=>S.wohnen==="wg",titel:"Einzug in die WG",text:"Das Zimmer ist möbliert. Bettwäsche, Lampe, Handtücher und Geschirr fehlen noch.",
+  opt:[["Alles neu kaufen",-120,"extra"],["Gebraucht über Kleinanzeigen",-40,"extra"],["Von daheim mitnehmen",0,"extra"]]},
+ {m:0,wenn:()=>S.wohnen==="eltern",titel:"Neuer Schreibtischstuhl?",text:"Dein alter Stuhl wackelt. Ein Gaming-Stuhl ist gerade im Angebot.",
+  opt:[["Gaming-Stuhl kaufen",-120,"extra"],["Alten Stuhl reparieren",-10,"extra"]]},
+ {m:0,titel:"Geburtstag",text:"Deine beste Freundin Aylin hat Geburtstag.",
+  opt:[["Konzertkarte schenken",-60,"extra"],["Gutschein",-25,"extra"],["Selbst backen",-5,"extra"]]},
+ {m:0,wenn:()=>NEUN,titel:"Die neue Konsole ist da!",text:"Im Elektromarkt: 499 € bar oder 12 Raten zu je 45 €. Die erste Rate ist erst im November fällig.",
+  opt:[["Bar kaufen",-499,"extra"],["Auf Raten kaufen (12 × 45 € = 540 €)",0,"kredit",()=>{S.raten=45;S.ratenRest=12;}],["Nicht kaufen",0,"extra"]]},
+ {m:1,wenn:()=>S.mobil==="rad",titel:"Platten!",text:"Dein Hinterreifen ist platt und die Bremsen quietschen.",
+  opt:[["Fahrradwerkstatt",-45,"mobil"],["Selbst reparieren (Flickzeug und Bremsbeläge)",-12,"mobil"]]},
+ {m:1,wenn:()=>S.mobil==="ticket",titel:"Gute Nachricht vom Betrieb",text:"Dein Betrieb zahlt dir ab Dezember 20 € im Monat zum Ticket dazu.",
+  opt:[["Super!",0,"mobil",()=>{S.zuschuss=20;}]]},
+ {m:1,wenn:()=>S.mobil==="auto",titel:"Ab in die Werkstatt",text:"Bremsen und Winterreifen: 280 €. Ein Nachbar würde das Auto für 800 € kaufen.",
+  opt:[["Reparieren lassen",-280,"mobil"],["Auto verkaufen, ab Dezember Deutschlandticket",800,"mobil",()=>{S.mobil="ticket";}]]},
+ {m:1,wenn:()=>S.mobil==="roller",titel:"Ab in die Werkstatt",text:"Inspektion und neuer Hinterreifen: 90 €. Ein Bekannter würde den Roller für 400 € kaufen.",
+  opt:[["Reparieren lassen",-90,"mobil"],["Roller verkaufen, ab Dezember Deutschlandticket",400,"mobil",()=>{S.mobil="ticket";}]]},
+ {m:1,titel:"Rumms!",text:"Dein Handy ist runtergefallen. Das Display hat einen Sprung.",
+  opt:[["Reparieren lassen",-150,"handy"],["Mit Sprung weiterbenutzen",0,"handy"]]},
+ {m:1,titel:"Black Friday",text:"Die Sneaker, die du schon lange willst: statt 140 € nur 89 €. Nur heute!",
+  opt:NEUN?[["Jetzt kaufen",-89,"extra"],["Jetzt kaufen, in 30 Tagen bezahlen",0,"kredit",()=>{S.bnpl=89;}],["Nicht kaufen",0,"extra"]]
+          :[["Kaufen",-89,"extra"],["Nicht kaufen",0,"extra"]]},
+ {m:2,titel:"Weihnachten",text:"Oma schenkt dir 50 €. Du willst deiner Familie auch etwas schenken.",
+  opt:[["Große Geschenke für alle",-150+50,"extra"],["Kleine Geschenke",-60+50,"extra"],["Selbstgemachtes",-15+50,"extra"]]},
+ {m:2,titel:"Festival im Sommer",text:"Der Vorverkauf startet: 129 €. Später wird es teurer.",
+  opt:[["Jetzt kaufen",-129,"freizeit"],["Lieber sparen",0,"freizeit"]]}];
+function evMonat(m){return EV.filter(e=>e.m===m&&(!e.wenn||e.wenn()));}
+
+function buche(text,betrag,kat){S.konto=Math.round((S.konto+betrag)*100)/100;S.buch.push([text,betrag]);
+ if(betrag<0&&kat)S.sum[kat]=(S.sum[kat]||0)-betrag;}
+
+// ---------- Anzeige rechts: Konto ----------
+function kontoBox(){
+ const k=el("div","konto");
+ if(S.schritt==="monat"||S.schritt==="monatEnde"){
+  k.append(el("div","klein","Kontostand"),el("div","saldo "+(S.konto<0?"minus":""),eur(S.konto)));
+  const t=el("table");S.buch.slice(-8).forEach(([x,b])=>t.innerHTML+=`<tr><td>${x}</td><td class="${b<0?"minus":"plus"}">${b<0?"":"+"}${eur(b)}</td></tr>`);
+  k.append(t);if(S.raten&&S.ratenRest)k.append(el("div","klein",`Offene Raten: ${S.ratenRest} × 45 €`));
+  if(S.bnpl)k.append(el("div","klein",`Offene Rechnung Sneaker: 89 €`));
+  return k;}
+ k.append(el("h2",null,"Mein Monat"));
+ const t=el("table");const ein=einnahmen();
+ if(S.beruf){t.innerHTML+=`<tr><td>Ausbildungsvergütung netto</td><td class="plus">+${eur(netto(BERUFE.find(x=>x.id===S.beruf)),1)}</td></tr>`;
+  t.innerHTML+=`<tr><td>Kindergeld (bekommen deine Eltern, sie geben es dir weiter)</td><td class="plus">+${eur(KINDERGELD,1)}</td></tr>`;}
+ let aus=0;fixListe().forEach(([x,b])=>{aus+=b;t.innerHTML+=`<tr><td>${x}</td><td class="minus">−${eur(b,b%1===0)}</td></tr>`;});
+ k.append(t);const rest=Math.round((ein-aus)*100)/100;
+ k.append(el("div","klein","Bleibt pro Monat übrig"),el("div","saldo "+(rest<0?"minus":"plus"),eur(rest)));
+ k.append(el("div","klein",`Erspartes auf dem Konto: ${eur(START,1)}`));
+ return k;}
+
+// ---------- Bildschirme ----------
+function render(){
+ const app=document.getElementById("app");app.innerHTML="";
+ app.append(el("h1",null,"Mein erstes eigenes Geld"+(NEUN?" <span class='klein'>(Version 9. Klasse)</span>":"")));
+ const f={start,beruf,netto:nettoS,wohnen:()=>wahl("wohnen",WOHNEN,"Wo wohnst du?"),mobil:()=>wahl("mobil",MOBIL,"Wie kommst du zur Arbeit?"),
+  handy:()=>wahl("handy",HANDY,"Welches Handy?"),essen:()=>wahl("essen",essenOpt(),"Wie isst du unter der Woche?"),freizeit,monat,monatEnde,bilanz}[S.schritt];
+ f(app);window.scrollTo(0,0);}
+
+function start(app){
+ const b=el("div","box");
+ b.append(el("div","anzeige",`<div class="klein">Kleinanzeige</div><b>Zimmer in netter 3er-WG, Mainburg</b><br>16 m², möbliert, Küche und Bad zu dritt, frei ab sofort<br><span class="preis">420 € warm</span> <span class="klein">(mit Strom, Internet und Rundfunkbeitrag)</span>`));
+ b.append(el("div","frage","Reicht ein Azubi-Gehalt für ein eigenes Zimmer?"));
+ const ja=el("div");["Ja","Nein"].forEach(v=>ja.append(btn(v,()=>{S.ja=v;render();},S.ja===v?"sel":"")));b.append(ja);
+ b.append(el("p",null,"Schätze: Wie viel Geld bekommt ein Azubi im 1. Ausbildungsjahr pro Monat ausgezahlt?"));
+ const inp=el("input");inp.type="number";inp.min=0;inp.step=10;inp.placeholder="z. B. 500";if(S.schaetz!=null)inp.value=S.schaetz;
+ inp.oninput=()=>{S.schaetz=inp.value===""?null:+inp.value;go.disabled=!(S.ja&&S.schaetz!=null);};
+ const z=el("div");z.append(inp,el("span",null," €"));b.append(z);
+ b.append(el("p","klein","Schreib deine Antwort und deine Schätzung auch auf dein Blatt."));
+ const go=btn("Los geht’s",()=>{S.schritt="beruf";render();},"main");go.disabled=!(S.ja&&S.schaetz!=null);b.append(go);
+ b.append(el("div","hinweis",NEUN?"Du bist 18. Du darfst also selbst Verträge abschließen und hast ein Girokonto mit Dispo."
+  :"Du bist 16. Einen Miet- oder Handyvertrag schließt du nur mit Zustimmung deiner Eltern ab."));
+ app.append(b);}
+
+function beruf(app){
+ const b=el("div","box");b.append(el("h2",null,"Du hast deine Ausbildung begonnen. Wähle deinen Beruf."));
+ b.append(el("p","klein","Ausbildungsvergütung im 1. Ausbildungsjahr laut Tarifvertrag, brutto"));
+ const k=el("div","karten");
+ BERUFE.forEach(x=>{const c=el("button","karte",`<b>${x.name}</b><br><span class="klein">${x.info}</span><span class="geld">${eur(x.brutto,1)}</span>`);
+  c.onclick=()=>{S.beruf=x.id;S.schritt="netto";render();};k.append(c);});
+ b.append(k);app.append(b);}
+
+function nettoS(app){
+ const x=BERUFE.find(y=>y.id===S.beruf);const sv=Math.round(x.brutto*SV);
+ const b=el("div","box");b.append(el("h2",null,`Deine erste Abrechnung als ${x.name}`));
+ const t=el("table","treppe");
+ t.innerHTML=`<tr><td>Ausbildungsvergütung brutto</td><td>${eur(x.brutto,1)}</td></tr>
+ <tr><td>− Sozialversicherung (Kranken-, Pflege-, Renten-, Arbeitslosenversicherung, zusammen etwa 21 %)</td><td class="minus">−${eur(sv,1)}</td></tr>
+ <tr><td>− Lohnsteuer (bei diesem Verdienst keine)</td><td>0 €</td></tr>
+ <tr class="summe"><td>Ausbildungsvergütung netto</td><td>${eur(x.brutto-sv,1)}</td></tr>
+ <tr><td>+ Kindergeld (bekommen deine Eltern, sie geben es dir weiter)</td><td class="plus">+${eur(KINDERGELD,1)}</td></tr>
+ <tr class="summe"><td>Dein Geld pro Monat</td><td>${eur(x.brutto-sv+KINDERGELD,1)}</td></tr>`;
+ b.append(t);b.append(el("p",null,`Deine Schätzung war: <b>${eur(S.schaetz,1)}</b> ausgezahlt.`));
+ b.append(el("p",null,"Jetzt richtest du dein Leben ein. Rechts siehst du immer, was pro Monat übrig bleibt."));
+ b.append(btn("Weiter",()=>{S.schritt="wohnen";render();},"main"));app.append(b);}
+
+const REIHE=["wohnen","mobil","handy","essen","freizeit"];
+function weiter(){S.schritt=REIHE[REIHE.indexOf(S.schritt)+1]||"monat";if(S.schritt==="monat"){S.monat=0;startMonat();}render();}
+function zweispaltig(app,links){const l=el("div","layout");l.append(links,kontoBox());app.append(l);}
+function wahl(key,opt,frage){
+ const app=document.getElementById("app");const b=el("div","box");
+ b.append(el("h2",null,`Entscheidung ${REIHE.indexOf(key)+1} von 5: ${frage}`));
+ const w=el("div","wahl");
+ opt.forEach(o=>{const x=btn(`<span>${o.t}<br><span class="klein">${o.d}</span></span><b>${eur(o.k,o.k%1===0)}</b>`,()=>{S[key]=o.id;if(key==="wohnen")S.essen=null;render();},S[key]===o.id?"sel":"");w.append(x);});
+ b.append(w);const go=btn("Weiter",weiter,"main");go.disabled=!S[key];b.append(go);
+ zweispaltig(app,b);}
+function freizeit(app){
+ const b=el("div","box");b.append(el("h2",null,"Entscheidung 5 von 5: Was gönnst du dir?"));
+ b.append(el("p","klein","Du kannst mehreres ankreuzen oder nichts."));
+ FREIZEIT.forEach(o=>{const l=el("label","check");const c=el("input");c.type="checkbox";c.checked=S.freizeit.includes(o.id);
+  c.onchange=()=>{S.freizeit=c.checked?[...S.freizeit,o.id]:S.freizeit.filter(i=>i!==o.id);render();};
+  l.append(c,el("span",null,`${o.t}: <b>${o.k} €</b> im Monat`));b.append(l);});
+ b.append(el("p",null,"Dazu kommen jeden Monat 60 € für Drogerie und Kleidung."));
+ b.append(btn("Fertig, los geht’s mit dem Oktober",weiter,"main"));zweispaltig(app,b);}
+
+function startMonat(){
+ const m=S.monat;S.ev=0;S.evs=evMonat(m);
+ buche(`${MONATE[m]}: Geld eingegangen`,einnahmen(),null);
+ fixListe().forEach(([x,b,kat])=>buche(x.replace(/^.*?: /,""),-b,kat));
+ if(NEUN&&S.raten&&S.ratenRest&&m>0){buche("Rate Konsole",-S.raten,"kredit");S.ratenRest--;}
+ if(NEUN&&S.bnpl&&m===2){buche("Rechnung Sneaker (30 Tage später)",-S.bnpl,"kredit");S.bnpl=0;}
+}
+function monatsLeiste(){const d=el("div","monat");MONATE.forEach((n,i)=>d.append(el("span",i<S.monat?"fertig":i===S.monat?"akt":"",n)));return d;}
+function monat(app){
+ const evs=S.evs;
+ if(S.ev>=evs.length){S.schritt="monatEnde";return render();}
+ const e=evs[S.ev];const b=el("div");b.append(monatsLeiste());
+ const k=el("div","box ereignis");k.append(el("div","klein",`${MONATE[S.monat]}, Ereignis ${S.ev+1} von ${evs.length}`),el("h2",null,e.titel),el("p",null,e.text));
+ const w=el("div","wahl");
+ e.opt.forEach(([t,betrag,kat,fx])=>{w.append(btn(`<span>${t}</span><b>${betrag===0?"":(betrag>0?"+":"")+eur(betrag,1)}</b>`,()=>{
+   if(betrag!==0)buche(e.titel+": "+t,betrag,kat);if(fx)fx();S.ev++;render();}));});
+ k.append(w);b.append(k);zweispaltig(app,b);}
+function monatEnde(app){
+ const b=el("div");b.append(monatsLeiste());const k=el("div","box");
+ let zins=0;
+ if(NEUN&&S.konto<0){zins=Math.round(-S.konto*0.01*100)/100;}
+ k.append(el("h2",null,`Ende ${MONATE[S.monat]}`));
+ k.append(el("p",null,`Kontostand: <b class="${S.konto<0?"minus":""}">${eur(S.konto)}</b>`));
+ if(S.konto<0){
+  k.append(el("div","warn",NEUN?`Dein Konto ist im Minus. Die Bank gibt dir einen Dispo. Der kostet aber 12 % Zinsen im Jahr. Für diesen Monat zahlst du <b>${eur(zins)}</b> Zinsen.`
+   :"Dein Geld hat nicht gereicht! Den fehlenden Betrag müsstest du dir von deinen Eltern oder Freunden leihen."));}
+ const letzt=S.monat===2;
+ k.append(btn(letzt?"Zur Bilanz":`Weiter in den ${MONATE[S.monat+1]}`,()=>{
+   if(zins)buche("Dispozinsen",-zins,"kredit");
+   if(letzt){S.schritt="bilanz";}else{S.monat++;startMonat();S.schritt="monat";}render();},"main"));
+ b.append(k);zweispaltig(app,b);}
+
+function torte(){
+ const ks=Object.keys(KAT).filter(k=>S.sum[k]>0);const ges=ks.reduce((a,k)=>a+S.sum[k],0);
+ let w=-Math.PI/2;let s=`<svg viewBox="-110 -110 220 220" width="220" height="220">`;
+ ks.forEach(k=>{const a=S.sum[k]/ges*2*Math.PI;const x1=100*Math.cos(w),y1=100*Math.sin(w);w+=a;const x2=100*Math.cos(w),y2=100*Math.sin(w);
+  s+=ks.length===1?`<circle r="100" fill="${KAT[k][1]}"/>`:`<path d="M0,0 L${x1},${y1} A100,100 0 ${a>Math.PI?1:0} 1 ${x2},${y2} Z" fill="${KAT[k][1]}" stroke="#fff" stroke-width="2"/>`;});
+ s+="</svg>";const lg=el("div","legende");
+ ks.sort((a,b)=>S.sum[b]-S.sum[a]).forEach(k=>lg.append(el("div",null,`<i style="background:${KAT[k][1]}"></i>${KAT[k][0]}: <b>${eur(S.sum[k],1)}</b> (${Math.round(S.sum[k]/ges*100)} %)`)));
+ const d=el("div","layout");d.append(el("div",null,s),lg);return d;}
+function bilanz(app){
+ const x=BERUFE.find(y=>y.id===S.beruf);
+ const b=el("div","box ende");b.append(el("h2",null,`Deine Bilanz nach drei Monaten als ${x.name}`));
+ b.append(el("p",null,`Am Anfang: ${eur(START,1)} gespart. Jetzt: <b class="${S.konto<0?"minus":""}" style="font-size:26px">${eur(S.konto)}</b>`));
+ if(NEUN&&(S.ratenRest>0)){b.append(el("div","warn",`Noch offen: ${S.ratenRest} Raten zu je 45 € = <b>${eur(S.ratenRest*45,1)}</b> für die Konsole.`));}
+ app.append(b);
+ const t=el("div","box");t.append(el("h2",null,"Wofür ging dein Geld?"),torte());app.append(t);
+ const v=el("div","box");v.append(el("h2",null,"Reicht ein Azubi-Gehalt für ein eigenes Zimmer?"));
+ v.append(el("p",null,`Du hast am Anfang „${S.ja}“ gesagt und ${eur(S.schaetz,1)} geschätzt. Ausgezahlt wurden dir ${eur(netto(x),1)} (plus Kindergeld).`));
+ const sparsam=420+43+10+220+SONST;
+ v.append(el("p",null,`So viel bleibt im Monat übrig mit WG-Zimmer, Azubi-Ticket, Prepaid-Handy, selbst kochen und ohne Freizeitausgaben (${eur(sparsam,1)} Kosten):`));
+ const tb=el("table","vgl");BERUFE.forEach(y=>{const r=netto(y)+KINDERGELD-sparsam;tb.innerHTML+=`<tr><td>${y.name}</td><td class="${r<0?"minus":"plus"}"><b>${r<0?"":"+"}${eur(r,1)}</b></td></tr>`;});
+ v.append(tb);if(NEUN)v.append(el("div","hinweis","Gut zu wissen: Wer volljährig ist und nicht mehr bei den Eltern wohnt, kann bei der Agentur für Arbeit Berufsausbildungsbeihilfe (BAB) beantragen."));
+ v.append(el("p","klein","Beispielwerte für die Gegend um Mainburg, Stand 2026. Ohne das Kindergeld wäre es deutlich knapper."));app.append(v);
+ const s=el("div","box");
+ s.append(el("p",null,"<b>Mach jetzt einen Screenshot</b> von dieser Seite und füge ihn auf deinem Blatt ein. Dann bearbeite die Aufgaben auf dem Blatt."));
+ s.append(el("p",null,`<b>Challenge:</b> Spiel noch einmal. Schaffst du es, am Ende mindestens ${eur(START+150,1)} auf dem Konto zu haben?`));
+ s.append(btn("Noch einmal spielen",()=>{location.reload();}));app.append(s);}
+
+render();
+</script></body></html>
