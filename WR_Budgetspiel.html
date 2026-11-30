@@ -224,7 +224,6 @@ function start(app){
  b.append(el("p",null,"<b>Dein Sparziel:</b> Wofür willst du sparen?"));
  const zk=el("div","karten");ZIELE.forEach(x=>{const c=el("button","karte"+(S.ziel===x.id?" sel":""),`<b>${x.t}</b><span class="geld">${x.d}</span>`);c.onclick=()=>{S.ziel=x.id;S.schaetz=zahl(inp.value);render();};zk.append(c);});
  b.append(zk);
- b.append(el("p","klein","Trag deine Antwort und deine Schätzung auch auf deinem Blatt ein."));
  const go=btn("Los geht’s",()=>{S.schritt="beruf";render();},"main");b.append(go);
  function pruefGo(){go.disabled=!(S.ja&&S.schaetz!=null&&S.ziel);}pruefGo();
  b.append(el("div","hinweis",NEUN?"Du bist 18. Du darfst also selbst Verträge abschließen und hast ein Girokonto mit Dispo."
@@ -437,7 +436,7 @@ function bilanz(app){
  v.append(tb);if(NEUN)v.append(el("div","hinweis","Gut zu wissen: Wer volljährig ist und nicht mehr bei den Eltern wohnt, kann bei der Agentur für Arbeit Berufsausbildungsbeihilfe (BAB) beantragen."));
  v.append(el("p","klein","Beispielwerte für die Gegend um Mainburg, Stand 2026. Ohne das Kindergeld wäre es deutlich knapper."));app.append(v);
  const s=el("div","box");
- s.append(el("p",null,"<b>Mach jetzt einen Screenshot</b> von dieser Seite und füge ihn auf deinem Blatt ein. Dann bearbeite Seite 2 deines Blatts."));
+ s.append(el("p",null,"<b>Mach jetzt einen Screenshot</b> von dieser Seite und füge ihn auf deinem Blatt ein. Trag dein Ergebnis ein und bearbeite „Das nehme ich mit“."));
  s.append(el("p",null,`<b>Challenge:</b> Spiel noch einmal mit einem anderen Beruf. Schaffst du es, am Ende mindestens ${eur(START+150,1)} auf dem Konto zu haben?`));
  s.append(btn("Noch einmal spielen",()=>{location.reload();}));app.append(s);}
 
