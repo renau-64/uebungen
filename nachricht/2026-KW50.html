@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>Nachricht der Woche</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,8 +15,9 @@
    COLOUR white ground, near-black ink, news red, ocean blue; night version dark
    TYPE Comic Sans MS (the teacher's material font), Comic Neue fallback
    LAYOUT one screen per step; laptop: picture left, text right; phone: stacked */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111316);--ink:light-dark(#14161a,#eef0f2);--mut:light-dark(#5b6168,#a9b0b8);--red:light-dark(#d7261e,#ff4a3f);--blue:light-dark(#0b5fa8,#4ea2ff);--pane:light-dark(#f2f4f6,#1c2025);--line:light-dark(#d9dde2,#2f353c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#ffffff;--ink:#14161a;--mut:#5b6168;--red:#d7261e;--blue:#0b5fa8;--pane:#f2f4f6;--line:#d9dde2}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111316;--ink:#eef0f2;--mut:#a9b0b8;--red:#ff4a3f;--blue:#4ea2ff;--pane:#1c2025;--line:#2f353c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111316;--ink:#eef0f2;--mut:#a9b0b8;--red:#ff4a3f;--blue:#4ea2ff;--pane:#1c2025;--line:#2f353c}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -188,7 +190,7 @@ const dots=document.getElementById('dots');
 dots.innerHTML=steps.map(()=>'<i></i>').join('');
 function show(i){
   cur=Math.max(0,Math.min(steps.length-1,i));
-  steps.forEach((s,k)=>s.hidden=k!==cur);
+  steps.forEach((s,k)=>{s.hidden=k!==cur;s.style.display=k===cur?'':'none'});
   [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===cur));
   document.getElementById('next').disabled=cur===steps.length-1;
   document.getElementById('prev').disabled=cur===0;
