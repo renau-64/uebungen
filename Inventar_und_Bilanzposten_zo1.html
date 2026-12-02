@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kürzel-Check</title><style>
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ordne zu!</title><style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;
 background:#F4F7FB;color:#222}
 .wrap{max-width:980px;margin:0 auto;padding:18px}
@@ -27,7 +27,7 @@ cursor:pointer;margin:4px}.btn.on{background:#0070C0;color:#fff;border-color:#00
 .feedback.fast{display:block;background:#FFF2CC;border:2px solid #F4B400}
 .paare{display:flex;gap:30px}.paare .sp{flex:1}.p-ok{opacity:.95}
 .leiste{margin-top:14px}
-</style></head><body><div class="wrap"><h1>Kürzel-Check</h1><div class="auftrag">Verbinde jeden Posten mit seinem Kürzel aus der Kontenliste. Prüfe am Ende deine Lösung.</div><div id="app"></div></div><script>const DATA = {"id": "kz1", "typ": "paare", "titel": "Kürzel-Check", "auftrag": "Verbinde jeden Posten mit seinem Kürzel aus der Kontenliste. Prüfe am Ende deine Lösung.", "paare": [["Schleifmaschine in der Werkstatt", "MA"], ["Kleintransporter", "FP"], ["Laptop im Büro", "BM"], ["Bürostuhl", "BGA"], ["Lack im Lager", "Vorräte"], ["Die Skate & Fun GmbH zahlt eine Rechnung noch.", "FO"], ["Guthaben auf dem Bankkonto", "BK"], ["Wechselgeld in der Kasse", "KA"], ["Darlehen über 5 Jahre", "LBKV"], ["Kredit über 3 Monate", "KBKV"], ["Rechnung der Farbenhaus Lechner GmbH ist noch offen.", "VE"]], "url": "https://renau-64.github.io/uebungen/Inventar_und_Bilanzposten_kz1.html", "screenshot": true};
+</style></head><body><div class="wrap"><h1>Ordne zu!</h1><div class="auftrag">Tippe einen Posten an und dann die passende Gruppe im Inventar. Prüfe am Ende deine Lösung.</div><div id="app"></div></div><script>const DATA = {"id": "zo1", "typ": "zuordnen", "titel": "Ordne zu!", "auftrag": "Tippe einen Posten an und dann die passende Gruppe im Inventar. Prüfe am Ende deine Lösung.", "kategorien": ["Anlagevermögen", "Umlaufvermögen", "langfristige Schulden", "kurzfristige Schulden"], "begriffe": [["Schleifmaschine in der Werkstatt", 0], ["Kleintransporter", 0], ["Laptop im Büro", 0], ["Lack im Lager", 1], ["Die Skate & Fun GmbH muss Brettwerk noch eine Rechnung bezahlen.", 1], ["Wechselgeld in der Kasse", 1], ["Guthaben auf dem Bankkonto", 1], ["Darlehen der Bank über 5 Jahre", 2], ["Kredit der Bank über 3 Monate", 3], ["Rechnung der Farbenhaus Lechner GmbH ist noch offen.", 3]], "url": "https://renau-64.github.io/uebungen/Inventar_und_Bilanzposten_zo1.html", "screenshot": true};
 const D = DATA; const LOES = new URLSearchParams(location.search).get('loesung') === '1';
 const $ = (s, e=document) => e.querySelector(s); const el = (t, c, h) => {const x=document.createElement(t);
  if(c) x.className=c; if(h!==undefined) x.innerHTML=h; return x;};
