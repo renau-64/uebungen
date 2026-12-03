@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>Nachricht der Woche</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, classroom beamer, a bit of TV-news drama
+   IDEA a breaking-news broadcast: globe logo, red bars, ticker, revealed step by step
+   PICTURE a big phone stamped "Konto gelöscht"; later red/white headline bars
+   COLOUR white ground, near-black ink, news red, ocean blue; night version dark
+   TYPE Comic Sans MS (the teacher's material font), Comic Neue fallback
+   LAYOUT one screen per step; laptop: picture left, text right; phone: stacked */
+:root{color-scheme:light;--bg:#ffffff;--ink:#14161a;--mut:#5b6168;--red:#d7261e;--blue:#0b5fa8;--pane:#f2f4f6;--line:#d9dde2}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111316;--ink:#eef0f2;--mut:#a9b0b8;--red:#ff4a3f;--blue:#4ea2ff;--pane:#1c2025;--line:#2f353c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111316;--ink:#eef0f2;--mut:#a9b0b8;--red:#ff4a3f;--blue:#4ea2ff;--pane:#1c2025;--line:#2f353c}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 "Comic Sans MS","Comic Neue",cursive;overflow-x:clip;display:flex;flex-direction:column}
+.wrap{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-block:14px 12px;border-bottom:5px solid var(--red)}
+.logo{display:flex;align-items:center;gap:14px}
+.globe{width:clamp(52px,6vw,76px);height:clamp(52px,6vw,76px);flex:none}
+.word{line-height:.95;font-weight:700}
+.word .a{display:block;font-size:clamp(15px,1.6vw,20px);color:var(--mut);letter-spacing:.02em}
+.word .b{display:block;font-size:clamp(28px,3.6vw,46px)}
+.word .b em{font-style:normal;color:var(--red)}
+.live{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brk{background:var(--red);color:#fff;font-weight:700;padding:6px 14px 6px 12px;border-radius:6px;display:flex;align-items:center;gap:8px;font-size:clamp(16px,1.6vw,20px)}
+.brk i{width:11px;height:11px;border-radius:50%;background:#fff}
+.kw{color:var(--mut);font-size:16px;white-space:nowrap}
+main{flex:1;display:flex;padding-block:clamp(16px,3vh,34px)}
+.step{flex:1;display:grid;gap:clamp(18px,3vw,48px);align-content:center}
+.two{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center}
+h1{font-size:clamp(34px,4.8vw,64px);line-height:1.06;margin:0 0 14px;letter-spacing:-.01em}
+.big{font-size:clamp(22px,2.4vw,32px);margin:0}
+.mut{color:var(--mut)}
+.fig{position:relative;min-height:320px;height:min(60vh,540px)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.land{font-size:clamp(44px,6.2vw,96px);line-height:.95;font-weight:700;color:var(--red);margin:0;letter-spacing:-.02em}
+.bars{display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;font-size:clamp(21px,2.4vw,32px);font-weight:700;line-height:1.15}
+.bar b{background:var(--red);color:#fff;padding:10px 14px;display:grid;place-items:center;border-radius:8px 0 0 8px}
+.bar span{background:var(--pane);border:2px solid var(--ink);border-left:0;padding:10px 16px;border-radius:0 8px 8px 0}
+.src{font-size:13px;color:var(--mut);margin-top:10px}
+.claim{font-size:clamp(36px,5.4vw,76px);line-height:1.08;font-weight:700;text-align:center;margin:0}
+.claim u{text-decoration-color:var(--red);text-decoration-thickness:.12em;text-underline-offset:.12em}
+.sides{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(14px,3vw,40px);max-width:900px;margin:0 auto;width:100%}
+.side{border-radius:16px;padding:clamp(14px,2.4vw,26px);text-align:center;font-weight:700;font-size:clamp(28px,3.6vw,48px);color:#fff;display:flex;align-items:center;justify-content:center;gap:16px}
+.side svg{width:1.4em;height:1.4em;flex:none}
+.pro{background:var(--blue)}.con{background:var(--red)}
+.sub{text-align:center;font-size:clamp(20px,2.2vw,28px);color:var(--mut);margin:0}
+.pc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(14px,2.4vw,32px)}
+.col{border-radius:14px;padding:16px;background:var(--pane);border-top:10px solid var(--blue)}
+.col.c{border-top-color:var(--red)}
+.col h3{margin:0 0 6px;font-size:clamp(26px,2.8vw,36px)}
+.card{display:block;width:100%;text-align:left;margin-top:10px;font-size:clamp(19px,2vw,26px);font-weight:700;border:2px dashed var(--line);background:transparent;padding:10px 14px}
+.card[data-open="0"]{color:var(--mut);font-weight:400}
+.card[data-open="1"]{border-style:solid;border-color:var(--ink);background:var(--bg)}
+button{font:inherit;cursor:pointer;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);min-height:44px;min-width:44px;padding:4px 14px}
+button:hover{background:var(--pane)}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.ticker{background:var(--red);color:#fff;font-weight:700;overflow:hidden;white-space:nowrap;font-size:18px;padding-block:8px}
+.ticker div{display:inline-block;padding-left:100%}
+footer{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-block:10px 14px}
+.dots{display:flex;gap:8px;margin-top:6px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--red)}
+.notes{background:#fff8d6;color:#2a2410;border-radius:10px;padding:12px 18px;font-size:16px;margin-bottom:8px}
+.notes h4{margin:0 0 6px}
+.notes ul{margin:0;padding-left:20px}
+.hint{font-size:13px;color:var(--mut)}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.fig{height:280px;min-height:0}.pc,.sides{grid-template-columns:minmax(0,1fr)}.bar{font-size:20px}}
+@media(prefers-reduced-motion:no-preference){
+.step:not([hidden]){animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.brk i{animation:pulse 1.2s infinite}@keyframes pulse{50%{opacity:.25}}
+.ticker div{animation:run 28s linear infinite}@keyframes run{to{transform:translateX(-100%)}}
+.mer{animation:spin 6s linear infinite}@keyframes spin{from{transform:translateX(0)}to{transform:translateX(-40px)}}
+.bars .bar{animation:slide .45s ease-out backwards}.bars .bar:nth-child(2){animation-delay:.15s}.bars .bar:nth-child(3){animation-delay:.3s}.bars .bar:nth-child(4){animation-delay:.45s}@keyframes slide{from{opacity:0;transform:translateX(-30px)}}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="logo">
+    <svg class="globe" viewBox="0 0 80 80" aria-hidden="true">
+      <defs><clipPath id="gc"><circle cx="40" cy="40" r="30"/></clipPath></defs>
+      <circle cx="40" cy="40" r="30" fill="var(--blue)"/>
+      <g clip-path="url(#gc)" stroke="#fff" stroke-width="2" fill="none" opacity=".85">
+        <g class="mer">
+          <ellipse cx="20" cy="40" rx="10" ry="30"/><ellipse cx="40" cy="40" rx="10" ry="30"/><ellipse cx="60" cy="40" rx="10" ry="30"/><ellipse cx="80" cy="40" rx="10" ry="30"/><ellipse cx="100" cy="40" rx="10" ry="30"/>
+        </g>
+        <line x1="8" y1="40" x2="72" y2="40"/><path d="M13 27h54M13 53h54"/>
+      </g>
+      <circle cx="40" cy="40" r="30" fill="none" stroke="var(--ink)" stroke-width="3"/>
+      <path d="M8 62 Q40 74 72 62" stroke="var(--red)" stroke-width="6" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="word"><span class="a">WR aktuell</span><span class="b">Nachricht <em>der Woche</em></span></div>
+  </div>
+  <div class="live"><span class="brk"><i></i>BREAKING</span><span class="kw">KW 49 · 30.11. bis 4.12.2026</span></div>
+</header>
+
+<main class="wrap">
+  <section class="step two" data-s="0">
+    <div class="fig" id="fig"></div>
+    <div>
+      <h1>In diesem Land wäre dein TikTok-Konto seit einem Jahr gelöscht.</h1>
+      <p class="big mut">Euer Tipp?</p>
+    </div>
+  </section>
+
+  <section class="step two" data-s="1" hidden>
+    <div>
+      <p class="land">Australien</p>
+      <p class="big mut" style="margin-top:10px">Eine Demokratie wie Deutschland</p>
+    </div>
+    <div>
+      <div class="bars">
+        <div class="bar"><b>+++</b><span>Unter 16? Kein Konto.</span></div>
+        <div class="bar"><b>+++</b><span>TikTok, Instagram, Snapchat: gesperrt seit 10.12.2025</span></div>
+        <div class="bar"><b>+++</b><span>Strafe zahlen die Plattformen: bis 30 Mio. €</span></div>
+        <div class="bar"><b>+++</b><span>Deutschland und EU streiten mit</span></div>
+      </div>
+      <p class="src">Quelle: australisches Gesetz zum Mindestalter für soziale Medien (2024), gilt seit 10.12.2025</p>
+    </div>
+  </section>
+
+  <section class="step" data-s="2" hidden>
+    <p class="claim">Mit 15 bist du <u>zu jung</u> für TikTok und Instagram.</p>
+    <div class="sides" id="s1"></div>
+  </section>
+
+  <section class="step" data-s="3" hidden>
+    <div class="pc">
+      <div class="col"><h3>Dafür spricht</h3>
+        <button class="card" data-open="0" data-t="Mobbing in Kommentaren">aufdecken</button>
+        <button class="card" data-open="0" data-t="Der Algorithmus lässt dich nicht los">aufdecken</button>
+        <button class="card" data-open="0" data-t="Mehr Schlaf, weniger Handy">aufdecken</button>
+      </div>
+      <div class="col c"><h3>Dagegen spricht</h3>
+        <button class="card" data-open="0" data-t="Ausweiskontrolle für alle, auch für Erwachsene">aufdecken</button>
+        <button class="card" data-open="0" data-t="Freunde und Infos fallen weg">aufdecken</button>
+        <button class="card" data-open="0" data-t="Verbote kann man umgehen">aufdecken</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="step" data-s="4" hidden>
+    <p class="claim">Mit 15 bist du <u>zu jung</u> für TikTok und Instagram.</p>
+    <div class="sides" id="s2"></div>
+    <p class="sub">Hat jemand die Seite gewechselt?</p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <div style="flex:1">
+    <div class="notes" id="notes" hidden>
+      <h4>Für die Lehrkraft (Taste N)</h4>
+      <ul>
+        <li>5 min: Tipp, Auflösung, Handzeichen, Diskussion, noch einmal Handzeichen.</li>
+        <li>Karten erst aufdecken, wenn die Diskussion stockt.</li>
+        <li>Fächerübergreifend: politische Bildung, Medienbildung.</li>
+        <li>Vorher kurz nachsehen, ob es eine Bilanz nach einem Jahr gibt (Stand der Probe: Gesetz 2024, Start 2025).</li>
+      </ul>
+    </div>
+    <div class="hint">Leertaste oder Pfeiltasten zum Weiterschalten</div>
+    <div class="dots" id="dots"></div>
+  </div>
+  <div style="display:flex;gap:10px">
+    <button id="prev" aria-label="Zurück">←</button>
+    <button id="next">Weiter →</button>
+  </div>
+</footer>
+<div class="ticker" aria-hidden="true"><div>+++ Nachricht der Woche +++ Mitreden erwünscht +++ Meinung sagen, Meinung begründen +++ Was bewegt die Welt? +++ Nachricht der Woche +++ Mitreden erwünscht +++</div></div>
+
+<script>
+{
+const steps=[...document.querySelectorAll('.step')];
+let cur=0;
+const thumb=up=>`<svg viewBox="0 0 24 24" aria-hidden="true"${up?'':' style="transform:rotate(180deg)"'}><path fill="#fff" d="M2 10h4v11H2zM8 21h9.5c.9 0 1.6-.6 1.9-1.4l2.4-6.6c.4-1.2-.5-2.5-1.8-2.5H14l.9-4.3c.2-1-.3-2-1.2-2.4L13 3.5 8 9.5z"/></svg>`;
+const sides=`<div class="side pro">${thumb(true)}Dafür</div><div class="side con">${thumb(false)}Dagegen</div>`;
+document.getElementById('s1').innerHTML=sides;
+document.getElementById('s2').innerHTML=sides;
+const dots=document.getElementById('dots');
+dots.innerHTML=steps.map(()=>'<i></i>').join('');
+function show(i){
+  cur=Math.max(0,Math.min(steps.length-1,i));
+  steps.forEach((s,k)=>{s.hidden=k!==cur;s.style.display=k===cur?'':'none'});
+  [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===cur));
+  document.getElementById('next').disabled=cur===steps.length-1;
+  document.getElementById('prev').disabled=cur===0;
+}
+document.addEventListener('click',e=>{
+  const c=e.target.closest('.card');
+  if(c){const o=c.dataset.open==='1';c.dataset.open=o?'0':'1';c.textContent=o?'aufdecken':c.dataset.t}
+});
+document.getElementById('next').onclick=()=>show(cur+1);
+document.getElementById('prev').onclick=()=>show(cur-1);
+document.addEventListener('keydown',e=>{
+  if(e.key===' '||e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();show(cur+1)}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();show(cur-1)}
+  if(e.key==='n'||e.key==='N'){const n=document.getElementById('notes');n.hidden=!n.hidden}
+});
+const fig=document.getElementById('fig');
+function draw(){
+  const W=fig.clientWidth,H=fig.clientHeight;
+  const ph=Math.min(H*0.92,W*1.6),pw=ph*0.52,x=(W-pw)/2,y=(H-ph)/2;
+  const cols=['#ff4f7b','#25c2a0','#ffb400','#5b6cff','#00b2ff','#ff7a2f','#9b5bff','#2ecc71','#ff3b3b'];
+  const g=pw*0.08,t=(pw-g*4)/3,ty=y+ph*0.16;
+  let tiles='';
+  for(let i=0;i<9;i++){const cx=x+g+(i%3)*(t+g),cy=ty+Math.floor(i/3)*(t+g);
+    tiles+=`<rect x="${cx}" y="${cy}" width="${t}" height="${t}" rx="${t*0.24}" fill="${cols[i]}" opacity=".28"/>`;
+    tiles+=`<rect x="${cx+t*0.3}" y="${cy+t*0.3}" width="${t*0.4}" height="${t*0.4}" rx="${t*0.1}" fill="#fff" opacity=".5"/>`}
+  const sy=ty+(t+g)*1.5,fs=pw*0.1;
+  fig.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Handy mit gesperrten Apps">
+  <ellipse cx="${W/2}" cy="${y+ph+4}" rx="${pw*0.55}" ry="${ph*0.025}" fill="var(--line)"/>
+  <rect x="${x}" y="${y}" width="${pw}" height="${ph}" rx="${pw*0.14}" fill="var(--ink)"/>
+  <rect x="${x+pw*0.04}" y="${y+pw*0.04}" width="${pw*0.92}" height="${ph-pw*0.08}" rx="${pw*0.11}" fill="var(--pane)"/>
+  <rect x="${x+pw*0.36}" y="${y+pw*0.07}" width="${pw*0.28}" height="${pw*0.06}" rx="${pw*0.03}" fill="var(--ink)"/>
+  ${tiles}
+  <g transform="rotate(-14 ${W/2} ${sy})">
+    <rect x="${W/2-pw*0.62}" y="${sy-fs*1.15}" width="${pw*1.24}" height="${fs*2.3}" rx="10" fill="var(--bg)" fill-opacity=".85" stroke="var(--red)" stroke-width="${Math.max(4,pw*0.03)}"/>
+    <text x="${W/2}" y="${sy+fs*0.38}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="var(--red)" font-family="Comic Sans MS, Comic Neue, cursive">KONTO GELÖSCHT</text>
+  </g>
+  <circle cx="${x+pw*0.95}" cy="${y+ph*0.06}" r="${pw*0.17}" fill="var(--red)"/>
+  <text x="${x+pw*0.95}" y="${y+ph*0.06+pw*0.06}" text-anchor="middle" font-size="${pw*0.15}" font-weight="700" fill="#fff" font-family="Comic Sans MS, Comic Neue, cursive">&lt;16</text>
+  </svg>`;
+}
+const ro=new ResizeObserver(draw);ro.observe(fig);
+show(0);
+}
+</script>
+
+</body>
+</html>
