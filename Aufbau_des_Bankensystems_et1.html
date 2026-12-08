@@ -1,0 +1,110 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Exit-Ticket: Bankensystem</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#263248;color:#222}
+.wrap{max-width:820px;margin:0 auto;padding:18px 14px}
+.ticket{position:relative;background:#FFFDF4;border-radius:20px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.kopf{background:#FFC000;border-radius:20px 20px 0 0;padding:14px 22px 16px;border-bottom:3px dashed #263248;position:relative}
+.kopf::before,.kopf::after{content:"";position:absolute;bottom:-17px;width:32px;height:32px;border-radius:50%;background:#263248}
+.kopf::before{left:-16px}.kopf::after{right:-16px}
+.marke{font-size:15px;font-weight:bold;letter-spacing:6px;color:#263248}
+.kopf h1{margin:2px 0 0;font-size:30px;color:#111}
+.rumpf{padding:16px 20px 22px}
+.karte{background:#fff;border:2.5px dashed #9AA3B5;border-radius:14px;padding:12px 14px;margin:12px 0;font-size:19px}
+.karte.ok{border:2.5px solid #00A050;background:#E2F4E8}.karte.halb{border:2.5px solid #E67E00;background:#FFF2CC}
+.karte.bad{border:2.5px solid #C00000;background:#FBE4E4}
+.frage{margin-bottom:8px}.nr{display:inline-block;background:#263248;color:#FFC000;font-weight:bold;border-radius:50%;
+width:30px;height:30px;line-height:30px;text-align:center;margin-right:8px}
+.btn{font-family:inherit;font-size:18px;padding:10px 16px;border-radius:12px;border:2px solid #263248;background:#fff;
+cursor:pointer;margin:4px;min-height:44px}.btn.on{background:#263248;color:#FFC000;border-color:#263248}
+.btn.main{background:#FFC000;color:#111;font-size:22px;font-weight:bold;padding:14px 34px;border:3px solid #111;
+display:block;margin:10px auto 0}
+input.feld{font-family:inherit;font-size:21px;padding:8px 12px;border:2px solid #263248;border-radius:10px;width:220px}
+.einheit{font-size:20px;margin-left:6px}
+.satz{display:grid;grid-template-columns:auto auto auto;justify-content:start;align-items:center;gap:8px 10px;
+font-size:20px;margin:6px 0 10px}
+.slot{width:150px;height:54px;border:2.5px solid #9AA3B5;border-radius:12px;padding:3px;display:flex;align-items:center;
+justify-content:center;cursor:pointer;background:#fff}.slot.aktiv{border-color:#263248;box-shadow:0 0 0 3px #FFC000}
+.slot .leer{color:#9AA3B5;font-size:16px}.slot .btn{margin:0}.an{font-weight:bold;text-align:center}
+.vorrat{border-top:1px solid #D0D5DE;padding-top:6px}.vorrat .tipp{font-size:15px;color:#555;margin-bottom:2px}
+.plakette{display:inline-block;background:#263248;color:#FFC000;font-weight:bold;font-size:20px;border-radius:999px;
+padding:9px 20px;margin:2px 0 10px}.plakette.ende{display:block;width:fit-content;margin:18px auto 0}
+.richtig{color:#006B35;font-size:17px;margin-top:6px;font-weight:bold;white-space:pre-line}
+.hinweis{color:#C00000;font-size:17px;min-height:22px;margin-top:6px}
+#ampel{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+color:#fff;text-align:center;z-index:9}
+#ampel .sym{font-size:150px;line-height:1}#ampel .txt{font-size:44px;font-weight:bold;margin:10px 20px}
+#ampel .klein{font-size:24px;margin:6px 20px}
+#ampel .btn{margin-top:30px;background:rgba(255,255,255,.95);color:#222;border-color:#fff}
+</style></head><body><div class="wrap"><div class="ticket"><div class="kopf"><div class="marke">EXIT-TICKET</div><h1>Exit-Ticket: Bankensystem</h1></div><div class="rumpf"><div class="plakette">✎ Löse die Aufgaben allein</div><div id="app"></div></div></div></div><div id="ampel"><div class="sym"></div><div class="txt"></div><div class="klein">Halte dein iPad hoch!</div><button class="btn" id="zurueck">Lösung ansehen</button></div><script>const DATA = {"id": "et1", "typ": "exitticket", "titel": "Exit-Ticket: Bankensystem", "aufgaben": [{"art": "auswahl", "frage": "Hinter einer Genossenschaftsbank stehen …", "optionen": ["die Mitglieder.", "die Stadt oder der Landkreis.", "die Bundesbank."], "richtig": 0}, {"art": "auswahl", "frage": "Eine Bausparkasse ist eine …", "optionen": ["Universalbank.", "Spezialbank.", "Zentralbank."], "richtig": 1}, {"art": "auswahl", "frage": "Eine Bank, die fast alle Bankgeschäfte anbietet, ist eine …", "optionen": ["Spezialbank.", "Universalbank.", "Zentralbank."], "richtig": 1}], "url": "https://renau-64.github.io/uebungen/Aufbau_des_Bankensystems_et1.html", "screenshot": false};
+const D = DATA; const LOES = new URLSearchParams(location.search).get('loesung') === '1';
+const $ = (s, e=document) => e.querySelector(s);
+const el = (t, c, h) => {const x=document.createElement(t); if(c) x.className=c; if(h!==undefined) x.innerHTML=h; return x;};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function zahl(s){ s=String(s).replace(/€|eur|euro|%|stück|liter|kg/gi,'').replace(/\s/g,'').replace('−','-');
+ if(!/^-?[\d.,]+$/.test(s)) return null;
+ if(s.includes('.') && s.includes(',')) s=s.replace(/\./g,'').replace(',','.');
+ else if(s.includes(',')) s=s.replace(',','.');
+ else if(/^-?\d{1,3}(\.\d{3})+$/.test(s)) s=s.replace(/\./g,'');
+ const n=parseFloat(s); return isNaN(n)?null:n; }
+const norm = s => String(s).toLowerCase().replace(/[\s.,;:!?"„“'-]/g,'');
+function stimmt(eingabe, loesungen){ for(const l of loesungen){ const a=zahl(eingabe), b=zahl(l);
+ if(a!==null && b!==null){ if(Math.abs(a-b)<0.005) return true; } else if(norm(eingabe)===norm(l) && norm(l)) return true; } return false; }
+const app = $('#app'); const karten = [];
+D.aufgaben.forEach((a, i) => {
+ const k = el('div','karte'); k.append(el('div','frage', `<span class="nr">${i+1}</span>${esc(a.frage)}`));
+ const st = {wert:null, soll:new Set(), haben:new Set()};
+ if(a.art==='auswahl'){ const o=el('div',''); a.optionen.forEach((t,oi)=>{ const b=el('button','btn',esc(t));
+   b.onclick=()=>{ o.querySelectorAll('.btn').forEach(x=>x.classList.remove('on')); b.classList.add('on'); st.wert=oi; };
+   if(LOES && oi===a.richtig){ b.classList.add('on'); st.wert=oi; } o.append(b); }); k.append(o); }
+ if(a.art==='eingabe'){ const z=el('div',''); const f=el('input','feld'); f.type='text'; f.autocomplete='off';
+   if((a.loesung||[]).every(l=>zahl(l)!==null)) f.inputMode='decimal';
+   f.oninput=()=>{ st.wert=f.value.trim()||null; }; if(LOES){ f.value=a.loesung[0]; st.wert=f.value; }
+   z.append(f); if(a.einheit) z.append(el('span','einheit',esc(a.einheit))); k.append(z); }
+ if(a.art==='buchungssatz'){ const satz=el('div','satz'); const vorrat=el('div','vorrat');
+   vorrat.append(el('div','tipp','Tippe ein Feld an und dann das Konto. <b>Nicht alle Felder werden benötigt.</b>'));
+   let n=Math.max(a.zeilen||2, a.soll.length, a.haben.length); if(a.soll.length===n && a.haben.length===n) n++; // Hinweis bleibt wahr
+   const slots=[];
+   for(let z=0; z<n; z++){ ['soll','haben'].forEach(s=>{ const da = true;
+     const f = el('div', da ? 'slot' : ''); f.dataset.s=s; if(da){ slots.push(f); f.onclick=(e)=>{ if(e.target===f || e.target.classList.contains('leer')) aktiv(f); }; }
+     satz.append(f); if(s==='soll') satz.append(el('span','an', z===0 ? 'an' : '')); }); }
+   let akt=null; const aktiv=(f)=>{ slots.forEach(x=>x.classList.remove('aktiv')); akt=f; if(f) f.classList.add('aktiv'); };
+   const leer=(f)=>{ f.innerHTML=''; f.append(el('span','leer', f.dataset.s==='soll'?'Soll':'Haben')); };
+   const sync=()=>{ ['soll','haben'].forEach(s=>{ st[s]=new Set(slots.filter(f=>f.dataset.s===s && f.dataset.k).map(f=>f.dataset.k)); }); };
+   const chip=(kt)=>{ const b=el('button','btn',esc(kt)); b.onclick=()=>{ const f=b.parentElement;
+     if(f===vorrat){ if(!akt) return;
+       const alt=akt.querySelector('.btn'); if(alt){ alt.classList.remove('on'); vorrat.append(alt); }
+       akt.innerHTML=''; akt.append(b); b.classList.add('on'); akt.dataset.k=kt;
+       aktiv(slots.find(x=>!x.dataset.k) || null); }
+     else { delete f.dataset.k; b.classList.remove('on'); vorrat.append(b); leer(f); aktiv(f); } sync(); }; return b; };
+   slots.forEach(leer); a.konten.forEach(kt=>vorrat.append(chip(kt)));
+   if(LOES){ ['soll','haben'].forEach(s=>{ slots.filter(f=>f.dataset.s===s).forEach((f,i)=>{ const b=[...vorrat.querySelectorAll('.btn')].find(x=>x.textContent===a[s][i]);
+     if(b){ f.innerHTML=''; f.append(b); b.classList.add('on'); f.dataset.k=a[s][i]; } }); }); sync(); }
+   else aktiv(slots[0]);
+   k.append(satz, vorrat); }
+ k.append(el('div','hinweis')); app.append(k); karten.push({a, k, st});
+});
+function wert({a, st}){
+ if(a.art==='auswahl') return st.wert===a.richtig ? 1 : 0;
+ if(a.art==='eingabe') return st.wert!==null && stimmt(st.wert, a.loesung) ? 1 : 0;
+ const gleich=(s, l)=> s.size===l.length && l.every(x=>s.has(x));
+ return (gleich(st.soll, a.soll) ? 0.5 : 0) + (gleich(st.haben, a.haben) ? 0.5 : 0); }
+function leer({a, st}){ return a.art==='buchungssatz' ? (st.soll.size===0 || st.haben.size===0) : st.wert===null; }
+function loesung(a){ if(a.art==='auswahl') return a.optionen[a.richtig];
+ if(a.art==='eingabe') return a.loesung[0] + (a.einheit ? ' ' + a.einheit : '');
+ const z=[a.soll[0] + ' an ' + a.haben[0]]; for(let i=1;i<Math.max(a.soll.length,a.haben.length);i++) z.push((a.soll[i]||'') + (a.haben[i] ? ' ... ' + a.haben[i] : '')); return z.join('\n'); }
+let gewarnt=false;
+function abgeben(){
+ if(!gewarnt && karten.some(leer)){ gewarnt=true; karten.forEach(c=>{ $('.hinweis', c.k).textContent = leer(c) ? 'Hier fehlt noch deine Antwort.' : ''; });
+  $('#abg').textContent='Trotzdem abgeben'; return; }
+ const w = karten.map(wert); const s = w.reduce((x,y)=>x+y,0) / w.length;
+ const [farbe, sym, txt] = s===1 ? ['#00A050','✔','Alles richtig!'] : s===0 ? ['#C00000','✘','Noch nicht sicher'] : ['#E67E00','◐','Teilweise richtig'];
+ const am=$('#ampel'); am.style.background=farbe; $('.sym',am).textContent=sym; $('.txt',am).textContent=txt; am.style.display='flex';
+ karten.forEach((c,i)=>{ c.k.querySelectorAll('button,input').forEach(x=>x.disabled=true);
+  c.k.classList.add(w[i]===1?'ok':w[i]===0?'bad':'halb'); $('.hinweis', c.k).textContent='';
+  if(w[i]<1) c.k.append(el('div','richtig','Richtig: '+esc(loesung(c.a)))); });
+ $('#abg').style.display='none'; $('#abgp').style.display='none';
+}
+if(LOES){ karten.forEach(c=>c.k.classList.add('ok')); }
+else { const p=el('div','plakette ende','Fertig? Dann gib dein Ticket ab!'); p.id='abgp';
+ const b=el('button','btn main','Ticket abgeben'); b.id='abg'; b.onclick=abgeben; app.append(p, b); }
+$('#zurueck').onclick=()=>{ $('#ampel').style.display='none'; };
+</script></body></html>
