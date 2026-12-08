@@ -174,7 +174,7 @@ function rundeTeil(A,t,R,box,cache){
  const schritte=[];
  if(t.art==='parallelogramm'){schritte.push(()=>{
   const opt=[t.ecken[1],t.ecken[2],t.ecken[3]];const gew=new Set();const c=el('div','');
-  c.append(el('p','',fm('Wähle die zwei Seiten, die sich in '+S+' treffen.')));
+  c.append(el('p','',fm('Wähle die zwei Vektoren entlang der Seiten, die sich in '+S+' treffen.')));
   const bs=opt.map(n=>{const b=el('button','btn',fm('{>'+S+n+'}'));b.onclick=()=>{if(gew.has(n)){gew.delete(n);b.classList.remove('sel');}else if(gew.size<2){gew.add(n);b.classList.add('sel');}};c.append(b);return b;});
   const fertigBs=()=>bs.forEach(b=>b.disabled=true);
   return karte(R,'Seiten wählen',c,()=>{if(gew.size<2)return 'Wähle zwei Vektoren.';

@@ -38,6 +38,7 @@ ul{margin:4px 0;padding-left:24px}
 .nr{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#1F4E79;color:#fff;flex:none}
 .karte.mitbild{display:grid;grid-template-columns:1fr;gap:12px}
 .karte.mitbild svg.sk{max-width:420px;margin:0 auto}
+.aufg .bild svg.sk{display:block;max-width:360px;margin:10px auto 0}
 @media (min-width:720px){.karte.mitbild{grid-template-columns:1.25fr 1fr;align-items:center}}
 </style></head><body><div class="wrap" id="app"></div><script>
 const $=(s,e=document)=>e.querySelector(s);
@@ -92,7 +93,7 @@ function fischHTML(a,b,c,d,mitFisch){
 const D=DATA;
 const app=$('#app');
 app.append(el('h1','',D.titel));
-const kopf=el('div','box aufg','<b>Beispiel:</b> '+fm(D.aufgabe));app.append(kopf);
+const kopf=el('div','box aufg','<b>Beispiel:</b> '+fm(D.aufgabe));if(D.svg)kopf.append(el('div','bild',D.svg));app.append(kopf);
 D.schritte.forEach((s,i)=>{
  const k=el('div','box karte');
  const links=el('div','');
@@ -105,6 +106,7 @@ D.schritte.forEach((s,i)=>{
  if(s.spalten){const dt=links.querySelector('.formel .det');if(dt){dt.classList.add('mitkopf');
   dt.prepend(el('span','spk b2',fm('{>'+s.spalten[1]+'}')));dt.prepend(el('span','spk b1',fm('{>'+s.spalten[0]+'}')));}}
  k.append(links);
+ if(s.svg){k.classList.add('mitbild');k.append(el('div','',s.svg));}
  if(s.skizze){k.classList.add('mitbild');const o={P:D.P,poly:D.poly};
   o.pfeile=(s.skizze.pfeile||[]).map((v,j)=>[v[0],v[1],j?'b2':'b1']);
   if(s.skizze.bogen){const b=s.skizze.bogen;o.bogen={bei:b[0],von:b[1],nach:b[2]};}
