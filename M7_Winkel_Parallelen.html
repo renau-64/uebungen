@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Winkel an Geraden</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Comic Neue","Comic Sans MS",Arial,sans-serif;background:#EEF1F6;color:#1d1d1d}
+.wrap{max-width:860px;margin:0 auto;padding:14px}
+h1{font-size:28px;margin:6px 0 10px}
+.reiter{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.reiter button{font-family:inherit;font-size:19px;padding:10px 16px;border-radius:12px;border:2px solid #263248;background:#fff;cursor:pointer;min-height:46px}
+.reiter button.on{background:#263248;color:#FFC000}
+.karte{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 3px 10px rgba(0,0,0,.12);margin-bottom:14px}
+.auftrag{font-size:20px;margin:0 0 8px}
+svg{width:100%;height:auto;display:block;touch-action:none;background:#FFFDF6;border-radius:12px;border:1.5px solid #D6DBE4}
+.regler{display:flex;align-items:center;gap:12px;font-size:19px;margin:12px 0 4px;flex-wrap:wrap}
+.regler input[type=range]{flex:1;min-width:220px;height:34px}
+.anzeige{font-size:21px;font-weight:bold;padding:8px 12px;border-radius:10px;display:inline-block;margin-top:8px}
+.anzeige.ja{background:#E2F4E8;border:2px solid #00A050}.anzeige.nein{background:#FBE4E4;border:2px solid #C00000}
+.btn{font-family:inherit;font-size:19px;padding:10px 16px;border-radius:12px;border:2px solid #263248;background:#fff;cursor:pointer;min-height:46px;margin:4px}
+.btn.on{background:#263248;color:#FFC000}
+.btn.main{background:#FFC000;font-weight:bold;font-size:21px;border:3px solid #111}
+input.feld{font-family:inherit;font-size:22px;width:110px;padding:8px 10px;border:2px solid #263248;border-radius:10px}
+.zeile{font-size:21px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.rm{font-size:19px;margin-top:8px;min-height:28px}
+.rm.ok{color:#00804A;font-weight:bold}.rm.falsch{color:#B00000;font-weight:bold}
+.fort{font-size:17px;color:#555}
+.ergebnis{border-radius:16px;padding:26px 18px;text-align:center;font-size:26px;font-weight:bold}
+.gruen{background:#00A050;color:#fff}.orange{background:#E67E00;color:#fff}.rot{background:#C00000;color:#fff}
+.hinweis{font-size:16px;color:#555;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Winkel an Geraden</h1>
+<div class="reiter">
+  <button id="r1" class="on" onclick="zeige(1)">1 Verschieben</button>
+  <button id="r2" onclick="zeige(2)">2 Kippen</button>
+  <button id="r3" onclick="zeige(3)">3 Üben</button>
+</div>
+
+<!-- 1 Verschieben -->
+<div id="t1" class="karte">
+  <p class="auftrag">Es gilt g ∥ h. Verschiebe g entlang s, bis g auf h liegt. Drehe danach die Gerade s.</p>
+  <svg id="sv1" viewBox="0 0 600 360"></svg>
+  <div class="regler">g verschieben <input id="schieb" type="range" min="0" max="100" value="0"></div>
+  <div class="regler">s drehen <input id="dreh" type="range" min="25" max="155" value="65"></div>
+  <p class="hinweis">Gleich große Winkel haben dieselbe Farbe.</p>
+</div>
+
+<!-- 2 Kippen -->
+<div id="t2" class="karte" hidden>
+  <p class="auftrag">Kippe die Gerade h. Vergleiche die beiden Stufenwinkel.</p>
+  <svg id="sv2" viewBox="0 0 600 360"></svg>
+  <div class="regler">h kippen <input id="kipp" type="range" min="-12" max="12" value="0" step="1"></div>
+  <div id="anz2" class="anzeige ja"></div>
+</div>
+
+<!-- 3 Üben -->
+<div id="t3" class="karte" hidden>
+  <div id="ueben"></div>
+</div>
+</div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const ORANGE = "#F4B183", LILA = "#CDB6EC";
+function el(tag, att, txt){ const e = document.createElementNS(NS, tag); for (const k in att) e.setAttribute(k, att[k]); if (txt !== undefined) e.textContent = txt; return e; }
+function rad(a){ return a * Math.PI / 180; }
+function P(p, a, r){ return [p[0] + r * Math.cos(rad(a)), p[1] - r * Math.sin(rad(a))]; }   // SVG: y nach unten
+function norm(a){ a %= 360; return a < 0 ? a + 360 : a; }
+function sektor(svg, p, a1, a2, r, fill){
+  const s = P(p, a1, r), e = P(p, a2, r), gross = norm(a2 - a1) > 180 ? 1 : 0;
+  svg.appendChild(el("path", {d: `M${p[0]},${p[1]} L${s[0]},${s[1]} A${r},${r} 0 ${gross} 0 ${e[0]},${e[1]} Z`,
+    fill: fill, stroke: "#333", "stroke-width": 1.2, "fill-opacity": .85}));
+}
+function beschrift(svg, p, a1, a2, r, txt, gr){
+  const m = a1 + norm(a2 - a1) / 2, q = P(p, m, r);
+  svg.appendChild(el("text", {x: q[0], y: q[1] + 7, "text-anchor": "middle", "font-size": gr || 20, "font-weight": "bold", fill: "#111"}, txt));
+}
+function gerade(svg, p, a, l, att){
+  const a1 = P(p, a, l), a2 = P(p, a + 180, l);
+  svg.appendChild(el("line", Object.assign({x1: a1[0], y1: a1[1], x2: a2[0], y2: a2[1], stroke: "#111", "stroke-width": 3, "stroke-linecap": "round"}, att || {})));
+}
+function name(svg, x, y, t){ x = Math.min(Math.max(x, 12), 575); y = Math.min(Math.max(y, 26), 350); svg.appendChild(el("text", {x: x, y: y, "font-size": 24, "font-style": "italic", "font-weight": "bold"}, t)); }
+// Winkel an einer Kreuzung: Gerade mit Richtung phi, s mit Richtung th
+function vier(phi, th){ return [[phi, th], [th, 180 + phi], [180 + phi, 180 + th], [180 + th, 360 + phi]]; }
+function schnitt(yLinie, phi, th, M){       // Schnitt von s (durch M, Richtung th) mit Gerade durch (0|yLinie), Richtung phi
+  // s: M + t*(cos th, -sin th); Gerade: (300, yLinie) + u*(cos phi, -sin phi)
+  const a = [Math.cos(rad(th)), -Math.sin(rad(th))], b = [Math.cos(rad(phi)), -Math.sin(rad(phi))];
+  const det = a[0] * (-b[1]) - a[1] * (-b[0]);
+  const dx = 300 - M[0], dy = yLinie - M[1];
+  const t = (dx * (-b[1]) - dy * (-b[0])) / det;
+  return [M[0] + t * a[0], M[1] + t * a[1]];
+}
+
+// ---------------------------------------------------------------- 1 Verschieben
+function bild1(){
+  const svg = document.getElementById("sv1"); svg.innerHTML = "";
+  const th = +document.getElementById("dreh").value, f = +document.getElementById("schieb").value / 100;
+  const M = [300, 185], G = schnitt(110, 0, th, M), H = schnitt(260, 0, th, M);
+  const farben = [ORANGE, LILA, ORANGE, LILA];
+  [G, H].forEach(p => vier(0, th).forEach((w, i) => sektor(svg, p, w[0], w[1], 34, farben[i])));
+  gerade(svg, [300, 110], 0, 290); gerade(svg, [300, 260], 0, 290); gerade(svg, M, th, 230, {"stroke-width": 2.5});
+  name(svg, 568, 102, "g"); name(svg, 568, 252, "h");
+  const sEnd = P(M, th, 175); name(svg, sEnd[0] + 10, sEnd[1] + 4, "s");
+  if (f > 0) {     // verschobene Kopie von g mit ihren Winkeln
+    const K = [G[0] + f * (H[0] - G[0]), G[1] + f * (H[1] - G[1])];
+    vier(0, th).forEach((w, i) => sektor(svg, K, w[0], w[1], 46, farben[i]));
+    gerade(svg, [300 + (K[0] - G[0]), K[1]], 0, 290, {stroke: "#C55A11", "stroke-dasharray": "10 7", "stroke-width": 3});
+    if (f === 1) vier(0, th).forEach(w => beschrift(svg, K, w[0], w[1], 68, Math.round(norm(w[1] - w[0])) + "°", 18));
+  }
+  [G, H].forEach(p => vier(0, th).forEach(w => { if (f === 0 || p === G) beschrift(svg, p, w[0], w[1], 58, Math.round(norm(w[1] - w[0])) + "°", 18); }));
+  if (f === 1) svg.appendChild(el("text", {x: 20, y: 345, "font-size": 20, fill: "#C55A11", "font-weight": "bold"}, "g liegt jetzt auf h: Die Winkel passen genau aufeinander."));
+}
+document.getElementById("schieb").addEventListener("input", bild1);
+document.getElementById("dreh").addEventListener("input", bild1);
+
+// ---------------------------------------------------------------- 2 Kippen
+function bild2(){
+  const svg = document.getElementById("sv2"); svg.innerHTML = "";
+  const phi = +document.getElementById("kipp").value, th = 62, M = [300, 185];
+  const G = schnitt(110, 0, th, M), H = schnitt(260, phi, th, M);
+  sektor(svg, G, 0, th, 40, ORANGE); sektor(svg, H, phi, th, 40, phi === 0 ? ORANGE : LILA);
+  gerade(svg, [300, 110], 0, 290); gerade(svg, H, phi, 300); gerade(svg, M, th, 230, {"stroke-width": 2.5});
+  name(svg, 568, 102, "g"); const hE = P(H, phi, 280); name(svg, hE[0] - 10, hE[1] - 10, "h");
+  const sEnd = P(M, th, 175); name(svg, sEnd[0] + 10, sEnd[1] + 4, "s");
+  beschrift(svg, G, 0, th, 64, th + "°"); beschrift(svg, H, phi, th, 64, (th - phi) + "°");
+  const a = document.getElementById("anz2");
+  if (phi === 0) { a.className = "anzeige ja"; a.textContent = "Stufenwinkel " + th + "° und " + th + "°: gleich groß, also g ∥ h"; }
+  else { a.className = "anzeige nein"; a.textContent = "Stufenwinkel " + th + "° und " + (th - phi) + "°: nicht gleich groß, also nicht parallel"; }
+}
+document.getElementById("kipp").addEventListener("input", bild2);
+
+// ---------------------------------------------------------------- 3 Üben (wie ein Exit-Ticket: nichts wird gespeichert)
+const BEGR = ["Scheitelwinkel", "Nebenwinkel", "Stufenwinkel", "Wechselwinkel", "Ergänzungswinkel"];
+// Lage: [Kreuzung, Viertel]; Viertel 0..3 = vier(0, th)
+const PAARE = {
+  "Nebenwinkel":      [[["G",0],["G",1]], [["H",2],["H",3]], [["G",3],["G",0]]],
+  "Scheitelwinkel":   [[["G",0],["G",2]], [["H",1],["H",3]], [["H",0],["H",2]]],
+  "Stufenwinkel":     [[["G",0],["H",0]], [["G",1],["H",1]], [["G",2],["H",2]], [["G",3],["H",3]]],
+  "Wechselwinkel":    [[["G",2],["H",0]], [["G",3],["H",1]]],
+  "Ergänzungswinkel": [[["G",3],["H",0]], [["G",2],["H",1]]]
+};
+const NAMEN = ["α", "β"];
+let aufg = [], nr = 0, punkte = 0, gewaehlt = null, beantwortet = false;
+function zufall(a){ return a[Math.floor(Math.random() * a.length)]; }
+function neueAufgaben(){
+  const arten = ["Nebenwinkel", "Scheitelwinkel", "Stufenwinkel", "Wechselwinkel", "Ergänzungswinkel"];
+  aufg = arten.map(art => {
+    let th; do { th = 5 * (7 + Math.floor(Math.random() * 23)); } while (th === 90);
+    let paar = zufall(PAARE[art]); if (Math.random() < .5) paar = [paar[1], paar[0]];
+    return {art: art, th: th, paar: paar};
+  });
+  const gleich = Math.random() < .5, w = 5 * (11 + Math.floor(Math.random() * 6));
+  aufg.push({art: "parallel", th: w, w2: gleich ? w : w - zufall([2, 3]), gleich: gleich});
+  nr = 0; punkte = 0; zeigeAufgabe();
+}
+function mass(th, v){ return v % 2 === 0 ? th : 180 - th; }
+function zeigeAufgabe(){
+  const box = document.getElementById("ueben"); gewaehlt = null; beantwortet = false;
+  if (nr >= aufg.length) return ende();
+  const a = aufg[nr];
+  box.innerHTML = `<p class="fort">Aufgabe ${nr + 1} von ${aufg.length}</p>`;
+  const svg = el("svg", {viewBox: "0 0 600 330"}); box.appendChild(svg);
+  const M = [300, 170];
+  if (a.art === "parallel") {
+    const phi = a.th - a.w2, G = schnitt(95, 0, 62, M), H = schnitt(245, phi, 62, M);
+    gerade(svg, [300, 95], 0, 290); gerade(svg, H, phi, 300); gerade(svg, M, 62, 220, {"stroke-width": 2.5});
+    // Zeichnung mit 62°, Beschriftung mit den Messwerten der Aufgabe
+    sektor(svg, G, 0, 62, 36, ORANGE); sektor(svg, H, phi, 62, 36, ORANGE);
+    beschrift(svg, G, 0, 62, 62, a.th + "°"); beschrift(svg, H, phi, 62, 62, a.w2 + "°");
+    name(svg, 568, 87, "g"); const hE = P(H, phi, 280); name(svg, hE[0] - 10, hE[1] - 10, "h");
+    box.insertAdjacentHTML("beforeend", `<p class="auftrag">Gemessen sind zwei Stufenwinkel. Entscheide: Sind g und h parallel?</p>
+      <div class="zeile"><button class="btn" data-w="ja">parallel</button><button class="btn" data-w="nein">nicht parallel</button></div>
+      <button class="btn main" id="pruef">Prüfen</button><div class="rm" id="rm"></div>`);
+    box.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { if (beantwortet) return; gewaehlt = b.dataset.w; box.querySelectorAll("[data-w]").forEach(x => x.classList.toggle("on", x === b)); });
+    document.getElementById("pruef").onclick = () => pruefe(gewaehlt === (a.gleich ? "ja" : "nein"), gewaehlt ? "" : "Wähle zuerst aus.",
+      a.gleich ? "Die Stufenwinkel sind gleich groß, also sind g und h parallel." : "Die Stufenwinkel sind nicht gleich groß, also sind g und h nicht parallel.");
+    return;
+  }
+  const G = schnitt(95, 0, a.th, M), H = schnitt(245, 0, a.th, M), K = {G: G, H: H};
+  gerade(svg, [300, 95], 0, 290); gerade(svg, [300, 245], 0, 290); gerade(svg, M, a.th, 230, {"stroke-width": 2.5});
+  name(svg, 568, 87, "g"); name(svg, 568, 237, "h");
+  const sEnd = P(M, a.th, 170); name(svg, sEnd[0] + 10, sEnd[1] + 4, "s");
+  const w = vier(0, a.th);
+  a.paar.forEach((lage, i) => { const q = w[lage[1]]; sektor(svg, K[lage[0]], q[0], q[1], 36, i === 0 ? ORANGE : LILA);
+    beschrift(svg, K[lage[0]], q[0], q[1], 60, NAMEN[i]); });
+  const gegeben = mass(a.th, a.paar[0][1]); a.loes = mass(a.th, a.paar[1][1]);
+  box.insertAdjacentHTML("beforeend", `<p class="auftrag">Es gilt g ∥ h und α = ${gegeben}°. Bestimme β und begründe.</p>
+    <div class="zeile">β = <input class="feld" id="eing" inputmode="numeric"> °, da</div>
+    <div class="zeile">${BEGR.map(b => `<button class="btn" data-b="${b}">${b}</button>`).join("")}</div>
+    <div class="zeile">zu α</div>
+    <button class="btn main" id="pruef">Prüfen</button><div class="rm" id="rm"></div>`);
+  box.querySelectorAll("[data-b]").forEach(b => b.onclick = () => { if (beantwortet) return; gewaehlt = b.dataset.b; box.querySelectorAll("[data-b]").forEach(x => x.classList.toggle("on", x === b)); });
+  document.getElementById("pruef").onclick = () => {
+    const z = parseInt(document.getElementById("eing").value.replace(/[^0-9]/g, ""), 10);
+    const fehlt = isNaN(z) ? "Trage zuerst β ein." : (gewaehlt ? "" : "Wähle zuerst die Begründung.");
+    pruefe(z === a.loes && gewaehlt === a.art, fehlt, `β = ${a.loes}°, da ${a.art} zu α.`);
+  };
+}
+function pruefe(richtig, fehlt, loesung){
+  const rm = document.getElementById("rm");
+  if (beantwortet) return;
+  if (fehlt) { rm.className = "rm"; rm.textContent = fehlt; return; }
+  beantwortet = true; if (richtig) punkte++;
+  rm.className = "rm " + (richtig ? "ok" : "falsch");
+  rm.textContent = (richtig ? "Richtig! " : "Leider nicht. Richtig ist: ") + (richtig ? "" : loesung);
+  const p = document.getElementById("pruef"); p.textContent = nr + 1 < aufg.length ? "Weiter" : "Abgeben";
+  p.onclick = () => { nr++; zeigeAufgabe(); };
+}
+function ende(){
+  const n = aufg.length, f = punkte >= n - 1 ? "gruen" : (punkte >= n - 3 ? "orange" : "rot");
+  const satz = {gruen: "Super, das sitzt!", orange: "Fast! Schau dir den Merkkasten noch einmal an.", rot: "Das üben wir noch. Frag nach!"}[f];
+  document.getElementById("ueben").innerHTML = `<div class="ergebnis ${f}">${punkte} von ${n} richtig<br>${satz}<br><span style="font-size:20px">Halte dein Tablet hoch.</span></div>
+    <button class="btn" style="margin-top:14px" onclick="neueAufgaben()">Neue Aufgaben</button>`;
+}
+
+// ---------------------------------------------------------------- Reiter
+function zeige(i){ [1, 2, 3].forEach(k => { document.getElementById("t" + k).hidden = k !== i; document.getElementById("r" + k).classList.toggle("on", k === i); });
+  if (i === 1) bild1(); if (i === 2) bild2(); if (i === 3 && !aufg.length) neueAufgaben(); }
+zeige(1);
+</script>
+</body>
+</html>
