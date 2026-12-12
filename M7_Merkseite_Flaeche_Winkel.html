@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Merkseite: Flächeninhalt und Winkel an Geraden</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap"><style>
+*{box-sizing:border-box}
+:root{--blau:#2E75B6;--lila:#7030A0;--gruen:#1E8449;--orange:#D35400;--rot:#C00000;--rand:#222}
+body{margin:0;font-family:"Comic Sans MS","Comic Neue",cursive;background:#F4F7FB;color:#222;font-size:19px;line-height:1.45}
+.wrap{max-width:1100px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:24px;margin:4px 0 12px;padding:8px 16px;background:#F2F2F2;border:2px solid var(--rand);border-radius:14px;display:inline-block}
+.box{background:#fff;border:2px solid var(--rand);border-radius:14px;padding:12px 16px;margin:12px 0}
+.aufg{border-width:2.5px}
+.vec,.det,.fr{display:inline-flex;vertical-align:middle;margin:0 3px}
+.vec,.fr{flex-direction:column;text-align:center}
+.vec{border-left:2px solid #222;border-right:2px solid #222;border-radius:12px;padding:0 8px;line-height:1.25}
+.fr>span:first-child{border-bottom:2px solid #222;padding:0 3px}.fr{font-size:.85em;line-height:1.15}
+.det{display:inline-grid;grid-template-columns:auto auto;gap:0 14px;border-left:2px solid #222;border-right:2px solid #222;padding:0 8px;line-height:1.3;position:relative;text-align:center}
+.pf{display:inline-block;position:relative;padding-top:.32em;line-height:1}
+.pf::before{content:"";position:absolute;left:0;right:3px;top:.1em;border-top:2px solid currentColor}
+.pf::after{content:"";position:absolute;right:0;top:-.07em;width:.28em;height:.28em;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.formel{font-size:21px;margin:6px 0;line-height:2.1}
+.g{color:var(--gruen);font-weight:bold}.o{color:var(--orange);font-weight:bold}.b1{color:var(--blau);font-weight:bold}.b2{color:var(--lila);font-weight:bold}
+svg.sk{width:100%;height:auto;max-height:420px;background:#fff;border:2px solid var(--rand);border-radius:12px;display:block}
+.btn{font-family:inherit;font-size:18px;padding:9px 16px;border-radius:12px;border:2px solid #222;background:#fff;cursor:pointer;margin:4px 4px 4px 0;min-height:44px;color:#222}
+.btn.main{background:#222;color:#fff}.btn.sel{background:#EAF2FB;border-color:var(--blau);box-shadow:0 0 0 3px #9DC3E6}
+.btn:disabled{opacity:.55;cursor:default}
+.fisch{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.fisch path{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:200;stroke-dashoffset:200;animation:zieh 1.4s forwards}
+.fisch path.p2{animation-delay:1.3s}.fisch path.p3{animation-delay:2.4s}
+.fisch.wart path{animation:none}
+.det.mitkopf{border:none;padding:0 10px}
+.det.mitkopf::before,.det.mitkopf::after{content:"";position:absolute;top:1.45em;bottom:0;border-left:2px solid #222}
+.det.mitkopf::before{left:0}.det.mitkopf::after{right:0}
+.det .spk{font-size:.85em;line-height:1.2;padding-bottom:.1em}
+@keyframes zieh{to{stroke-dashoffset:0}}
+.merke{border-color:var(--rot)}.merke h2,.fehler h2{margin:0 0 6px;font-size:20px}
+.fehler{background:#FFF8E1;border-color:#BF9000}
+ul{margin:4px 0;padding-left:24px}
+.wu{white-space:nowrap;margin:0 1px}.rad{border-top:2px solid currentColor;padding:0 3px 0 2px;margin-left:1px}
+
+.karte h2{font-size:20px;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+.nr{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#1F4E79;color:#fff;flex:none}
+.karte.mitbild{display:grid;grid-template-columns:1fr;gap:12px}
+.karte.mitbild svg.sk{max-width:420px;margin:0 auto}
+.aufg .bild svg.sk{display:block;max-width:360px;margin:10px auto 0}
+@media (min-width:720px){.karte.mitbild{grid-template-columns:1.25fr 1fr;align-items:center}}
+
+.reihe{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.karte{background:#fff;border:2px solid #222;border-radius:14px;padding:10px 14px}
+.nr{display:inline-block;width:34px;height:34px;border-radius:50%;background:#222;color:#fff;text-align:center;line-height:34px;font-weight:bold;margin-right:8px}
+.zwei{display:grid;grid-template-columns:minmax(260px,440px) 1fr;gap:16px;align-items:start}
+@media(max-width:760px){.zwei{grid-template-columns:1fr}}
+a.btn{text-decoration:none;display:inline-block}
+</style></head><body><div class="wrap">
+<h1>Merkseite: Flächeninhalt und Winkel an Geraden</h1>
+
+<div class="box aufg"><h2>Flächeninhalt eines Dreiecks mit der Determinante</h2>
+<p>Im Koordinatensystem darf man nicht messen. Deshalb berechnen wir den Flächeninhalt aus zwei Vektoren.</p>
+<div class="zwei"><div><svg class="sk" viewBox="0 0 440 310" style="max-width:440px"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#222"/></marker><marker id="ab" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2E75B6"/></marker><marker id="al" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#7030A0"/></marker><marker id="ao" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#D35400"/></marker></defs><line x1="60" y1="280" x2="60" y2="30" stroke="#ddd"/><line x1="110" y1="280" x2="110" y2="30" stroke="#ddd"/><line x1="160" y1="280" x2="160" y2="30" stroke="#ddd"/><line x1="210" y1="280" x2="210" y2="30" stroke="#ddd"/><line x1="260" y1="280" x2="260" y2="30" stroke="#ddd"/><line x1="310" y1="280" x2="310" y2="30" stroke="#ddd"/><line x1="360" y1="280" x2="360" y2="30" stroke="#ddd"/><line x1="410" y1="280" x2="410" y2="30" stroke="#ddd"/><line x1="60" y1="280" x2="410" y2="280" stroke="#ddd"/><line x1="60" y1="230" x2="410" y2="230" stroke="#ddd"/><line x1="60" y1="180" x2="410" y2="180" stroke="#ddd"/><line x1="60" y1="130" x2="410" y2="130" stroke="#ddd"/><line x1="60" y1="80" x2="410" y2="80" stroke="#ddd"/><line x1="60" y1="30" x2="410" y2="30" stroke="#ddd"/><line x1="60" y1="130" x2="425" y2="130" stroke="#222" stroke-width="2" marker-end="url(#ah)"/><line x1="160" y1="280" x2="160" y2="15" stroke="#222" stroke-width="2" marker-end="url(#ah)"/><text x="422" y="152">x</text><text x="168" y="30">y</text><text x="144" y="150">0</text><polygon points="110,230 360,180 210,80" fill="#EAF2FB" stroke="#222" stroke-width="2"/><line x1="110" y1="230" x2="354" y2="179" stroke="#2E75B6" stroke-width="4" marker-end="url(#ab)"/><line x1="110" y1="230" x2="208" y2="86" stroke="#7030A0" stroke-width="4" marker-end="url(#al)"/><path d="M 168 219 A 60 60 0 0 0 141 179" fill="none" stroke="#D35400" stroke-width="3" marker-end="url(#ao)"/><text x="82" y="252" font-weight="bold">P</text><text x="368" y="202" font-weight="bold">Q</text><text x="186" y="74" font-weight="bold">R</text><circle cx="110" cy="230" r="7" fill="#1E8449"/></svg></div><div>
+<div class="karte"><span class="nr">1</span><b>Vektoren vom gemeinsamen Punkt aus</b> (Spitze minus Fuß)<div class="formel"><span class="b1"><span class="pf">PQ</span> = <span class="vec"><span>4 − (−1)</span><span>−1 − (−2)</span></span> = <span class="vec"><span>5</span><span>1</span></span></span><br><span class="b2"><span class="pf">PR</span> = <span class="vec"><span>1 − (−1)</span><span>1 − (−2)</span></span> = <span class="vec"><span>2</span><span>3</span></span></span></div></div>
+<div class="karte" style="margin-top:10px"><span class="nr">2</span><b>Gegen den Uhrzeigersinn einsetzen</b>: erst <span class="b1 pf">PQ</span>, dann <span class="b2 pf">PR</span> (<span class="o">Drehbogen</span>)<div class="formel">A = <span class="fr"><span>1</span><span>2</span></span> · <span class="det"><span class="b1">5</span><span class="b2">2</span><span class="b1">1</span><span class="b2">3</span></span> FE</div></div>
+</div></div>
+<div class="reihe" style="margin-top:10px">
+<div class="karte"><span class="nr">3</span><b>Determinante mit der Fisch-Regel</b><div class="formel">A = <span class="fr"><span>1</span><span>2</span></span> · (5 · 3 − 2 · 1) FE = <span class="fr"><span>1</span><span>2</span></span> · 13 FE</div></div>
+<div class="karte"><span class="nr">4</span><b>Beim Dreieck die Hälfte</b><div class="formel">A = 6,5 FE</div></div></div>
+<p><b class="o">Vorsicht:</b> Negative Zahlen in Klammern setzen, z. B. 5 · 3 − 4 · <b>(−2)</b> = 15 + 8 = 23.</p>
+</div>
+
+<div class="box aufg"><h2>Winkel an Geraden</h2>
+<p><b>Zwei Geraden schneiden sich:</b> Scheitelwinkel liegen sich gegenüber und sind gleich groß. Nebenwinkel liegen nebeneinander und ergeben 180°.</p>
+<p><b>Eine Gerade s schneidet zwei parallele Geraden g ∥ h:</b></p>
+<div class="reihe">
+<div class="karte"><svg viewBox="0 0 250 170" style="width:100%;max-width:250px;background:#fff"><line x1="10" y1="45" x2="230" y2="45" stroke="#222" stroke-width="2"/><line x1="10" y1="125" x2="230" y2="125" stroke="#222" stroke-width="2"/><line x1="70" y1="165" x2="170" y2="5" stroke="#222" stroke-width="2"/><text x="232" y="40">g</text><text x="232" y="120">h</text><text x="172" y="18">s</text><path d="M145,45 L167.0,45.0 A22,22 0 0 0 156.7,26.3 Z" fill="#2E75B6" fill-opacity=".45" stroke="#2E75B6" stroke-width="2"/><path d="M95,125 L117.0,125.0 A22,22 0 0 0 106.7,106.3 Z" fill="#2E75B6" fill-opacity=".45" stroke="#2E75B6" stroke-width="2"/></svg><br><b class="b1">Stufenwinkel (F)</b> sind gleich groß.</div>
+<div class="karte"><svg viewBox="0 0 250 170" style="width:100%;max-width:250px;background:#fff"><line x1="10" y1="45" x2="230" y2="45" stroke="#222" stroke-width="2"/><line x1="10" y1="125" x2="230" y2="125" stroke="#222" stroke-width="2"/><line x1="70" y1="165" x2="170" y2="5" stroke="#222" stroke-width="2"/><text x="232" y="40">g</text><text x="232" y="120">h</text><text x="172" y="18">s</text><path d="M145,45 L123.0,45.0 A22,22 0 0 0 133.3,63.7 Z" fill="#1E8449" fill-opacity=".45" stroke="#1E8449" stroke-width="2"/><path d="M95,125 L117.0,125.0 A22,22 0 0 0 106.7,106.3 Z" fill="#1E8449" fill-opacity=".45" stroke="#1E8449" stroke-width="2"/></svg><br><b class="g">Wechselwinkel (Z)</b> sind gleich groß.</div>
+<div class="karte"><svg viewBox="0 0 250 170" style="width:100%;max-width:250px;background:#fff"><line x1="10" y1="45" x2="230" y2="45" stroke="#222" stroke-width="2"/><line x1="10" y1="125" x2="230" y2="125" stroke="#222" stroke-width="2"/><line x1="70" y1="165" x2="170" y2="5" stroke="#222" stroke-width="2"/><text x="232" y="40">g</text><text x="232" y="120">h</text><text x="172" y="18">s</text><path d="M145,45 L133.3,63.7 A22,22 0 0 0 167.0,45.0 Z" fill="#D35400" fill-opacity=".45" stroke="#D35400" stroke-width="2"/><path d="M95,125 L117.0,125.0 A22,22 0 0 0 106.7,106.3 Z" fill="#D35400" fill-opacity=".45" stroke="#D35400" stroke-width="2"/></svg><br><b class="o">Ergänzungswinkel (E)</b> ergeben zusammen 180°.</div></div>
+<p><b>Umgekehrt:</b> Sind Stufenwinkel gleich groß, dann sind die Geraden parallel. Sind sie verschieden groß, sind g und h nicht parallel.</p>
+<p><b>Begründen:</b> β = 65°, da Stufenwinkel zu α.</p>
+</div>
+
+<div class="box"><h2>Jetzt üben</h2>
+<a class="btn main" href="M7_Det_Flaeche_Uebung.html">Übung: Flächeninhalt mit der Determinante</a>
+<a class="btn main" href="M7_Winkel_Parallelen.html">Übung: Winkel an Geraden</a></div>
+</div></body></html>
