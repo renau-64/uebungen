@@ -1,0 +1,187 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fehlerdetektiv: Determinante und Winkel</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap"><style>
+*{box-sizing:border-box}
+:root{--blau:#2E75B6;--lila:#7030A0;--gruen:#1E8449;--orange:#D35400;--rot:#C00000;--rand:#222}
+body{margin:0;font-family:"Comic Sans MS","Comic Neue",cursive;background:#F4F7FB;color:#222;font-size:19px;line-height:1.45}
+.wrap{max-width:1100px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:24px;margin:4px 0 12px;padding:8px 16px;background:#F2F2F2;border:2px solid var(--rand);border-radius:14px;display:inline-block}
+.box{background:#fff;border:2px solid var(--rand);border-radius:14px;padding:12px 16px;margin:12px 0}
+.aufg{border-width:2.5px}
+.vec,.det,.fr{display:inline-flex;vertical-align:middle;margin:0 3px}
+.vec,.fr{flex-direction:column;text-align:center}
+.vec{border-left:2px solid #222;border-right:2px solid #222;border-radius:12px;padding:0 8px;line-height:1.25}
+.fr>span:first-child{border-bottom:2px solid #222;padding:0 3px}.fr{font-size:.85em;line-height:1.15}
+.det{display:inline-grid;grid-template-columns:auto auto;gap:0 14px;border-left:2px solid #222;border-right:2px solid #222;padding:0 8px;line-height:1.3;position:relative;text-align:center}
+.pf{display:inline-block;position:relative;padding-top:.32em;line-height:1}
+.pf::before{content:"";position:absolute;left:0;right:3px;top:.1em;border-top:2px solid currentColor}
+.pf::after{content:"";position:absolute;right:0;top:-.07em;width:.28em;height:.28em;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.formel{font-size:21px;margin:6px 0;line-height:2.1}
+.g{color:var(--gruen);font-weight:bold}.o{color:var(--orange);font-weight:bold}.b1{color:var(--blau);font-weight:bold}.b2{color:var(--lila);font-weight:bold}
+svg.sk{width:100%;height:auto;max-height:420px;background:#fff;border:2px solid var(--rand);border-radius:12px;display:block}
+.btn{font-family:inherit;font-size:18px;padding:9px 16px;border-radius:12px;border:2px solid #222;background:#fff;cursor:pointer;margin:4px 4px 4px 0;min-height:44px;color:#222}
+.btn.main{background:#222;color:#fff}.btn.sel{background:#EAF2FB;border-color:var(--blau);box-shadow:0 0 0 3px #9DC3E6}
+.btn:disabled{opacity:.55;cursor:default}
+.fisch{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.fisch path{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:200;stroke-dashoffset:200;animation:zieh 1.4s forwards}
+.fisch path.p2{animation-delay:1.3s}.fisch path.p3{animation-delay:2.4s}
+.fisch.wart path{animation:none}
+.det.mitkopf{border:none;padding:0 10px}
+.det.mitkopf::before,.det.mitkopf::after{content:"";position:absolute;top:1.45em;bottom:0;border-left:2px solid #222}
+.det.mitkopf::before{left:0}.det.mitkopf::after{right:0}
+.det .spk{font-size:.85em;line-height:1.2;padding-bottom:.1em}
+@keyframes zieh{to{stroke-dashoffset:0}}
+.merke{border-color:var(--rot)}.merke h2,.fehler h2{margin:0 0 6px;font-size:20px}
+.fehler{background:#FFF8E1;border-color:#BF9000}
+ul{margin:4px 0;padding-left:24px}
+.wu{white-space:nowrap;margin:0 1px}.rad{border-top:2px solid currentColor;padding:0 3px 0 2px;margin-left:1px}
+
+body{background:#1B2333 radial-gradient(circle at 50% 0,#2C3A55 0,#1B2333 70%) fixed}
+.kopfzeile{display:flex;align-items:center;gap:14px;margin:4px 0 14px}
+.kopfzeile svg{height:96px;width:auto;flex:none}
+.kopfzeile h1{background:none;border:none;color:#F1E3C2;font-size:26px;padding:0;margin:0}
+.kopfzeile p{color:#C9BFA8;margin:2px 0 0;font-size:17px}
+.reiter{display:inline-block;background:#E9D9A8;color:#3B2F12;font-weight:bold;padding:6px 18px 4px;border-radius:12px 12px 0 0;
+ margin-left:14px;font-size:18px;border:2px solid #222;border-bottom:none}
+.box.aufg{position:relative;margin-top:0;background:#FFFDF6;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.lupe{position:absolute;right:10px;width:46px;height:46px;opacity:0;transition:top .7s ease,opacity .4s;pointer-events:none}
+.lupe.da{opacity:1}
+.zeilen{position:relative;padding-right:56px}
+.stempel{position:absolute;top:-34px;right:16px;color:#C00000;border:4px solid #C00000;border-radius:10px;padding:4px 14px;
+ font-size:26px;font-weight:bold;transform:rotate(-12deg);opacity:.9;background:rgba(255,253,246,.85);animation:stempel .5s ease-out}
+@keyframes stempel{from{transform:rotate(-12deg) scale(2.2);opacity:0}to{transform:rotate(-12deg) scale(1);opacity:.9}}
+.rz{font-size:21px;line-height:2.1;padding:4px 12px;margin:4px 0;border:2px solid transparent;border-radius:12px;
+ cursor:pointer;opacity:0;transform:translateY(6px);transition:opacity .5s,transform .5s;background:#FFFDF6}
+.rz.da{opacity:1;transform:none}
+.rz:hover{border-color:#9DC3E6}
+.rz.stimmt{border-color:#BFBFBF;background:#F2F2F2}
+.rz.fehler{border-color:var(--rot);background:#FBE4E4;cursor:default}
+.rz.gruen{border-color:var(--gruen);background:#E2F4E8;cursor:default}
+.rz .hand{font-size:15px;color:#888;margin-left:8px}
+.rm{font-size:19px;margin:8px 0;min-height:26px}
+.rm.ok{color:var(--gruen);font-weight:bold}.rm.falsch{color:var(--rot);font-weight:bold}
+input.feld{font-family:inherit;font-size:20px;width:76px;padding:4px 6px;border:2px solid var(--blau);background:#EAF2FB;
+ border-radius:8px;text-align:center;min-height:38px}
+.verb{font-size:21px;line-height:2.4;margin:8px 0}
+.ergebnis{border-radius:16px;padding:26px 18px;text-align:center;font-size:26px;font-weight:bold;background:#FFFDF6;color:#C00000;margin-top:12px;border:4px solid #C00000}
+.merk{background:#FFF8E1;border:2px solid #BF9000;border-radius:12px;padding:8px 12px;margin-top:10px}
+.bildbox svg{max-height:340px}
+</style></head><body><div class="wrap" id="app"></div><script>
+const $=(s,e=document)=>e.querySelector(s);
+function el(t,c,h){const x=document.createElement(t);if(c)x.className=c;if(h!=null)x.innerHTML=h;return x;}
+const MI='−';
+function zs(n){n=Math.round(n*100)/100;return String(n).replace('.',',').replace('-',MI);}
+function zk(n){return n<0?'('+zs(n)+')':zs(n);}
+function fm(t){return String(t).replace(/([A-Za-z])_([A-Za-z0-9])/g,'$1<sub>$2</sub>').replace(/([A-Z]) \(([^()|]*\|[^()]*)\)/g,'<span style="white-space:nowrap">$1 ($2)</span>').replace(/\{(v|d|f|>|w|s)\s*([^{}]*)\}/g,(m,k,a)=>{const p=a.split('|').map(x=>x.trim());
+ if(k==='s')return '<span style="text-decoration:overline">'+p[0]+'</span>';
+ if(k==='w')return '<span class="wu">√<span class="rad">'+a.trim()+'</span></span>';
+ if(k==='>')return '<span class="pf">'+p[0]+'</span>';
+ if(k==='v')return '<span class="vec"><span>'+p[0]+'</span><span>'+p[1]+'</span></span>';
+ if(k==='f')return '<span class="fr"><span>'+p[0]+'</span><span>'+p[1]+'</span></span>';
+ return '<span class="det"><span>'+p[0]+'</span><span>'+p[1]+'</span><span>'+p[2]+'</span><span>'+p[3]+'</span></span>';});}
+function sub(p,q){return [q[0]-p[0],q[1]-p[1]];}
+function det2(u,v){return u[0]*v[1]-v[0]*u[1];}
+const FARBE={b1:'#2E75B6',b2:'#7030A0',rot:'#C00000',gruen:'#1E8449',grau:'#7F7F7F'};
+/* Skizze: o={P:{A:[x,y]}, poly:'ABC', dia:'KM', fill:'ABC', pfeile:[['A','B','b1']], bogen:{bei,von,nach,farbe}} */
+function skizze(o){
+ const P=o.P, xs=Object.values(P).map(p=>p[0]), ys=Object.values(P).map(p=>p[1]);
+ const x0=Math.min(0,...xs)-1,x1=Math.max(0,...xs)+1,y0=Math.min(0,...ys)-1,y1=Math.max(0,...ys)+1,u=34;
+ const W=(x1-x0)*u,H=(y1-y0)*u,X=x=>(x-x0)*u,Y=y=>(y1-y)*u;let s='';
+ s+='<defs>'+Object.entries(FARBE).map(([k,c])=>'<marker id="m'+k+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="'+c+'"/></marker>').join('')+'</defs>';
+ for(let x=x0;x<=x1;x++)s+='<line x1="'+X(x)+'" y1="0" x2="'+X(x)+'" y2="'+H+'" stroke="#DDE3EA"/>';
+ for(let y=y0;y<=y1;y++)s+='<line x1="0" y1="'+Y(y)+'" x2="'+W+'" y2="'+Y(y)+'" stroke="#DDE3EA"/>';
+ s+='<line x1="0" y1="'+Y(0)+'" x2="'+(W-2)+'" y2="'+Y(0)+'" stroke="#444" stroke-width="1.6" marker-end="url(#mgrau)"/>';
+ s+='<line x1="'+X(0)+'" y1="'+H+'" x2="'+X(0)+'" y2="2" stroke="#444" stroke-width="1.6" marker-end="url(#mgrau)"/>';
+ for(let x=x0+1;x<x1;x++)if(x)s+='<text x="'+X(x)+'" y="'+(Y(0)+15)+'" font-size="11" text-anchor="middle" fill="#666">'+zs(x)+'</text>';
+ for(let y=y0+1;y<y1;y++)if(y)s+='<text x="'+(X(0)-5)+'" y="'+(Y(y)+4)+'" font-size="11" text-anchor="end" fill="#666">'+zs(y)+'</text>';
+ s+='<text x="'+(X(0)-5)+'" y="'+(Y(0)+15)+'" font-size="11" text-anchor="end" fill="#666">0</text>';   // 28.11.2026: Ursprung, x und y beschriften (Mentorin)
+ s+='<text x="'+(W-4)+'" y="'+(Y(0)-7)+'" font-size="15" font-style="italic" text-anchor="end" fill="#222">x</text>';
+ s+='<text x="'+(X(0)+8)+'" y="14" font-size="15" font-style="italic" fill="#222">y</text>';
+ const pts=n=>n.split('').map(k=>X(P[k][0])+','+Y(P[k][1])).join(' ');
+ if(o.poly)s+='<polygon points="'+pts(o.poly)+'" fill="#EAF2FB" stroke="#1F4E79" stroke-width="2"/>';
+ if(o.fill)s+='<polygon points="'+pts(o.fill)+'" fill="#FFE699" fill-opacity=".75" stroke="#BF9000" stroke-width="2"/>';
+ if(o.dia){const a=P[o.dia[0]],b=P[o.dia[1]];s+='<line x1="'+X(a[0])+'" y1="'+Y(a[1])+'" x2="'+X(b[0])+'" y2="'+Y(b[1])+'" stroke="#1F4E79" stroke-width="2" stroke-dasharray="6 4"/>';}
+ (o.pfeile||[]).forEach(([a,b,f])=>{const p=P[a],q=P[b];s+='<line x1="'+X(p[0])+'" y1="'+Y(p[1])+'" x2="'+X(q[0])+'" y2="'+Y(q[1])+'" stroke="'+FARBE[f]+'" stroke-width="4" marker-end="url(#m'+f+')"/>';});
+ if(o.bogen){const B=o.bogen,p=P[B.bei],v1=sub(p,P[B.von]),v2=sub(p,P[B.nach]),r=1.25;
+  const a1=Math.atan2(v1[1],v1[0]);let a2=Math.atan2(v2[1],v2[0]);const ccw=det2(v1,v2)>0;
+  const sx=X(p[0]+r*Math.cos(a1)),sy=Y(p[1]+r*Math.sin(a1)),ex=X(p[0]+r*Math.cos(a2)),ey=Y(p[1]+r*Math.sin(a2));
+  const c=FARBE[B.farbe||(ccw?'gruen':'rot')];
+  s+='<path d="M'+sx+','+sy+' A'+(r*u)+','+(r*u)+' 0 0 '+(ccw?0:1)+' '+ex+','+ey+'" fill="none" stroke="'+c+'" stroke-width="3.5" marker-end="url(#m'+(B.farbe||(ccw?'gruen':'rot'))+')"/>';}
+ const cx=xs.reduce((a,b)=>a+b,0)/xs.length,cy=ys.reduce((a,b)=>a+b,0)/ys.length;
+ Object.entries(P).forEach(([n,p])=>{let dx=p[0]-cx,dy=p[1]-cy;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
+  s+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="4.5" fill="#222"/><text x="'+(X(p[0])+dx*16)+'" y="'+(Y(p[1])-dy*16+6)+'" font-size="17" font-weight="bold" text-anchor="middle" font-family="Comic Sans MS,Comic Neue,cursive">'+n+'</text>';});
+ return '<svg class="sk" viewBox="-4 -4 '+(W+8)+' '+(H+8)+'" xmlns="http://www.w3.org/2000/svg">'+s+'</svg>';}
+/* Fisch über einer Determinante: |a b; c d|, Weg a→d, dann c→b und d–b (wie im Merkkasten 2.6) */
+function fischHTML(a,b,c,d,mitFisch){
+ const f=mitFisch?'<svg class="fisch'+(mitFisch==='wart'?' wart':'')+'" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="p1" d="M31,22 L69,78" stroke="#1E8449"/><path class="p2" d="M31,78 L69,22" stroke="#D35400"/><path class="p3" d="M69,22 L69,78" stroke="#D35400"/></svg>':'';
+ return '<span class="det" style="font-size:1.45em;padding:4px 14px;gap:6px 58px"><span class="g">'+a+'</span><span class="o">'+b+'</span><span class="o">'+c+'</span><span class="g">'+d+'</span>'+f+'</span>';}
+</script><script>const DATA={"kurz": "M7_Fehlerdetektiv", "titel": "Fehlerdetektiv: Determinante und Winkel", "hinweis": "Zusatzübung zur Übungsstunde Mi 16.12.2026 (7a), per QR-Code; drei Fälle nach „Noch unsicher“ der 7a", "faelle": [{"titel": "Vronis Dreieck", "person": "Vroni", "aufgabe": "Berechne den Flächeninhalt des Dreiecks RST mit R (−2 | 1), S (3 | 2) und T (1 | 5). Rechne mit Maßzahlen.", "skizze": {"P": {"R": [-2, 1], "S": [3, 2], "T": [1, 5]}, "poly": "RST", "pfeile": [["R", "S", "b1"], ["R", "T", "b2"]]}, "zeilen": ["{>RS} = {v 3 − (−2)|2 − 1} = {v 1|1}", "{>RT} = {v 1 − (−2)|5 − 1} = {v 3|4}", "A = {f 1|2} · {d 1|3|1|4} FE", "A = {f 1|2} · (1 · 4 − 3 · 1) FE", "A = {f 1|2} · 1 FE = 0,5 FE"], "fehler": 0, "verbessern": "{>RS} = {v ⟦5⟧|⟦1⟧}", "tipp": "Erinnere dich: Spitze minus Fuß. Subtrahierst du eine negative Zahl, addierst du ihre Gegenzahl: 3 − (−2) = 3 + 2.", "richtig": ["{>RS} = {v 3 − (−2)|2 − 1} = {v 5|1}", "{>RT} = {v 1 − (−2)|5 − 1} = {v 3|4}", "A = {f 1|2} · {d 5|3|1|4} FE", "A = {f 1|2} · (5 · 4 − 3 · 1) FE", "A = {f 1|2} · 17 FE = 8,5 FE"], "merke": "Spitze minus Fuß: Eine negative Koordinate kommt in Klammern. Subtrahierst du eine negative Zahl, addierst du ihre Gegenzahl: 3 − (−2) = 3 + 2 = 5.", "folge": [2, 3, 4]}, {"titel": "Emres Dreieck", "person": "Emre", "aufgabe": "Berechne den Flächeninhalt des Dreiecks PQR mit P (1 | 1), Q (5 | 3) und R (2 | 5). Rechne mit Maßzahlen.", "skizze": {"P": {"P": [1, 1], "Q": [5, 3], "R": [2, 5]}, "poly": "PQR", "pfeile": [["P", "Q", "b1"], ["P", "R", "b2"]]}, "zeilen": ["{>PQ} = {v 5 − 1|3 − 1} = {v 4|2}", "{>PR} = {v 2 − 1|5 − 1} = {v 1|4}", "A = {f 1|2} · {d 1|4|4|2} FE", "A = {f 1|2} · (1 · 2 − 4 · 4) FE", "A = {f 1|2} · (−14) FE = −7 FE"], "fehler": 2, "verbessern": "A = {f 1|2} · {d ⟦4⟧|⟦1⟧|⟦2⟧|⟦4⟧} FE", "tipp": "{>PQ} dreht sich gegen den Uhrzeigersinn zu {>PR}. Deshalb kommt {>PQ} in die linke Spalte der Determinante, {>PR} in die rechte.", "richtig": ["{>PQ} = {v 5 − 1|3 − 1} = {v 4|2}", "{>PR} = {v 2 − 1|5 − 1} = {v 1|4}", "A = {f 1|2} · {d 4|1|2|4} FE", "A = {f 1|2} · (4 · 4 − 1 · 2) FE", "A = {f 1|2} · 14 FE = 7 FE"], "merke": "Ein Flächeninhalt ist nie negativ. Kommt bei richtig berechneter Determinante eine negative Zahl heraus, sind die Vektoren in der falschen Reihenfolge eingesetzt.", "folge": [3, 4]}, {"titel": "Aylins Winkel", "person": "Aylin", "aufgabe": "Es gilt g ∥ h und α = 65°. Bestimme γ, β und δ und begründe.", "svg": "<svg viewBox=\"0 0 600 310\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;height:auto;background:#FFFDF6;border:1.5px solid #D6DBE4;border-radius:12px\"><path d=\"M330.0,95.0 L368.0,95.0 A38,38 0 0 0 346.1,60.6 Z\" fill=\"#F4B183\" stroke=\"#333\" stroke-width=\"1.2\"/><path d=\"M330.0,95.0 L346.1,60.6 A38,38 0 0 0 292.0,95.0 Z\" fill=\"#CDB6EC\" stroke=\"#333\" stroke-width=\"1.2\"/><path d=\"M330.0,95.0 L292.0,95.0 A38,38 0 0 0 313.9,129.4 Z\" fill=\"#BDD7EE\" stroke=\"#333\" stroke-width=\"1.2\"/><path d=\"M269.4,225.0 L285.4,190.6 A38,38 0 0 0 231.4,225.0 Z\" fill=\"#C5E0B4\" stroke=\"#333\" stroke-width=\"1.2\"/><line x1=\"20\" y1=\"95\" x2=\"580\" y2=\"95\" stroke=\"#111\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"20\" y1=\"225\" x2=\"580\" y2=\"225\" stroke=\"#111\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"361.7\" y1=\"27.0\" x2=\"237.7\" y2=\"293.0\" stroke=\"#111\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><text x=\"382.3\" y=\"68.7\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"bold\">α<\/text><text x=\"296.7\" y=\"49.7\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"bold\">β<\/text><text x=\"277.7\" y=\"135.3\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"bold\">γ<\/text><text x=\"236.1\" y=\"179.7\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"bold\">δ<\/text><text x=\"560.0\" y=\"85.0\" font-size=\"24\" font-style=\"italic\" font-weight=\"bold\">g<\/text><text x=\"560.0\" y=\"215.0\" font-size=\"24\" font-style=\"italic\" font-weight=\"bold\">h<\/text><text x=\"371.7\" y=\"39.0\" font-size=\"24\" font-style=\"italic\" font-weight=\"bold\">s<\/text><\/svg>", "zeilen": ["γ = 65°, da Scheitelwinkel zu α", "β = 65°, da Nebenwinkel zu α", "δ = 65°, da Stufenwinkel zu β"], "fehler": 1, "verbessern": "β = ⟦115⟧°, da Nebenwinkel zu α", "tipp": "Nebenwinkel ergänzen sich zu 180°: β = 180° − α.", "richtig": ["γ = 65°, da Scheitelwinkel zu α", "β = 180° − 65° = 115°, da Nebenwinkel zu α", "δ = 115°, da Stufenwinkel zu β"], "merke": "Scheitelwinkel sind gleich groß. An parallelen Geraden sind auch Stufenwinkel gleich groß. Nebenwinkel ergänzen sich zu 180°.", "folge": [2]}]};</script><script>
+const D=DATA;let nr=0;
+const app=$('#app');
+const FIGUR='<svg viewBox="0 0 100 120" aria-hidden="true"><g fill="#E8D9B5"><ellipse cx="40" cy="31" rx="27" ry="5"/>'+
+ '<path d="M25,31 C24,11 56,11 55,31 Z"/><circle cx="40" cy="41" r="11"/>'+
+ '<path d="M16,120 C16,74 22,56 40,54 C58,56 64,74 64,120 Z"/></g>'+
+ '<path d="M56,74 L75,60" stroke="#E8D9B5" stroke-width="8" stroke-linecap="round"/>'+
+ '<circle cx="84" cy="50" r="12" fill="rgba(157,195,230,.35)" stroke="#E8D9B5" stroke-width="4"/></svg>';
+const LUPE='<svg viewBox="0 0 46 46"><circle cx="18" cy="18" r="13" fill="rgba(157,195,230,.35)" stroke="#5A4A1E" stroke-width="4"/>'+
+ '<path d="M28,28 L42,42" stroke="#5A4A1E" stroke-width="6" stroke-linecap="round"/></svg>';
+function kopf(){const k=el('div','kopfzeile',FIGUR);const t=el('div','');t.append(el('h1','',D.titel),el('p','','Finde den Fehler und verbessere ihn.'));k.append(t);app.append(k);}
+function felder(t){let i=0;const loes=[];
+ const h=fm(String(t).replace(/⟦([^⟧]*)⟧/g,(m,x)=>{loes.push(x.trim());return '§'+(i++)+'§';}))
+  .replace(/§(\d+)§/g,(m,k)=>'<input class="feld" data-k="'+k+'" inputmode="text" autocomplete="off">');
+ return {h,loes};}
+function gleich(a,b){const n=s=>String(s).replace(/\s/g,'').replace('−','-').replace(',','.').replace('°','').toLowerCase();
+ const x=n(a),y=n(b);if(x===y)return true;const p=parseFloat(x),q=parseFloat(y);return !isNaN(p)&&!isNaN(q)&&Math.abs(p-q)<1e-9&&/^-?[\d.]+$/.test(x);}
+function fall(){
+ app.innerHTML='';const F=D.faelle[nr];
+ kopf();
+ app.append(el('div','reiter','Akte '+(nr+1)+' von '+D.faelle.length+': '+F.titel));
+ const k=el('div','box aufg');app.append(k);
+ k.append(el('p','',fm(F.aufgabe)));
+ const bild=el('div','bildbox');k.append(bild);
+ if(F.skizze)bild.innerHTML=skizze(F.skizze);else if(F.svg)bild.innerHTML=F.svg;
+ k.append(el('p','',fm('<b>'+F.person+' hat so gerechnet.</b> In einer Zeile steckt ein Fehler.')));
+ const zb=el('div','zeilen');k.append(zb);
+ const zs=F.zeilen.map((z,i)=>{const d=el('div','rz',fm(z));d.dataset.i=i;zb.append(d);return d;});
+ const lupe=el('div','lupe',LUPE);zb.append(lupe);
+ const ziel=d=>{lupe.style.top=(d.offsetTop+d.offsetHeight/2-23)+'px';};
+ const auftrag=el('p','',' ');k.append(auftrag);
+ const rm=el('div','rm');k.append(rm);
+ const unten=el('div','');k.append(unten);
+ let gefunden=false;
+ zs.forEach((d,i)=>setTimeout(()=>d.classList.add('da'),400+i*900));
+ setTimeout(()=>{auftrag.innerHTML='<b>Tippe die Zeile an, in der der Fehler steckt.</b>';ziel(zs[0]);lupe.classList.add('da');},400+zs.length*900);
+ zs.forEach((d,i)=>d.onclick=()=>{
+  if(gefunden||!d.classList.contains('da'))return;
+  ziel(d);
+  if(i===F.fehler){gefunden=true;d.classList.add('fehler');rm.className='rm ok';rm.textContent='Richtig, hier steckt der Fehler!';
+   zs.forEach((x,j)=>{if(j!==i)x.classList.add('stimmt');});verbessern(unten,rm,F);return;}
+  d.classList.add('stimmt');rm.className='rm falsch';
+  rm.textContent=i<F.fehler?'Diese Zeile stimmt. Schau weiter unten.':((F.folge||[]).includes(i)?'Hier rechnet '+F.person+' richtig weiter, aber mit einem falschen Wert von vorher. Schau weiter oben.':'Diese Zeile stimmt. Schau weiter oben.');});
+}
+function verbessern(box,rm,F){
+ const v=felder(F.verbessern);
+ box.append(el('p','','<b>Verbessere die Zeile.</b>'));
+ const z=el('div','verb',v.h);box.append(z);
+ const b=el('button','btn main','Prüfen');box.append(b);
+ const ein=[...z.querySelectorAll('input')];if(ein[0])ein[0].focus();
+ b.onclick=()=>{
+  if(ein.some(e=>!e.value.trim())){rm.className='rm';rm.textContent='Fülle zuerst alle Kästchen aus.';return;}
+  const ok=ein.every((e,i)=>gleich(e.value,v.loes[i]));
+  if(!ok){rm.className='rm falsch';rm.innerHTML=fm(F.tipp||'Das stimmt noch nicht. Rechne die Zeile noch einmal nach.');
+   ein.forEach((e,i)=>e.style.borderColor=gleich(e.value,v.loes[i])?'#1E8449':'#C00000');return;}
+  ein.forEach(e=>e.disabled=true);b.remove();box.closest('.aufg').append(el('div','stempel','Fall gelöst'));rm.className='rm ok';rm.textContent='Stimmt! So sieht die richtige Rechnung aus:';
+  loesung(box,F);};
+}
+function loesung(box,F){
+ const zs=F.richtig.map(z=>{const d=el('div','rz gruen',fm(z));box.append(d);return d;});
+ zs.forEach((d,i)=>setTimeout(()=>d.classList.add('da'),300+i*900));
+ setTimeout(()=>{
+  if(F.merke)box.append(el('div','merk',fm(F.merke)));
+  const w=el('button','btn main',nr+1<D.faelle.length?'Nächster Fall':'Fertig');w.style.marginTop='12px';box.append(w);
+  w.onclick=()=>{nr++;if(nr<D.faelle.length){fall();window.scrollTo(0,0);}else ende();};
+ },300+zs.length*900);
+}
+function ende(){app.innerHTML='';kopf();
+ app.append(el('div','ergebnis','Alle '+D.faelle.length+' Akten geschlossen.<br>Gute Detektivarbeit!'));
+ const b=el('button','btn','Noch einmal');b.style.marginTop='14px';b.onclick=()=>{nr=0;fall();};app.append(b);}
+fall();
+</script></body></html>
