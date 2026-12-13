@@ -85,8 +85,8 @@ svg.nase{position:absolute;pointer-events:none;display:none}svg.nase.da{display:
 </div>
 <div class="merke" id="merke"><b>Merke: Mit drei Fragen an den richtigen Platz</b><br>
 <b>① Kürzel:</b> Wie heißt der Posten kurz? (Vorräte haben kein Kürzel.)<br>
-<b>② Seite:</b> Vermögen (gehört uns) → <b>Aktiva</b> · Schulden oder Eigenkapital → <b>Passiva</b><br>
-<b>③ Platz:</b> EK steht oben auf der Passivseite. AV: bleibt lange → oben. UV: schnell zu Geld → unten. FK: bald fällig → unten.<br>
+<b>② Seite:</b> Vermögen (gehört uns) → <b>Aktiva</b> · Schulden und Eigenkapital → <b>Passiva</b><br>
+<b>③ Platz:</b> EK steht oben auf der Passivseite. AV: Je länger es im Unternehmen bleibt, desto weiter oben. UV: Je schneller es zu Geld wird, desto weiter unten. FK: Je früher es bezahlt werden muss, desto weiter unten.<br>
 <b>Bilanzgleichung:</b> Vermögen = Eigenkapital + Fremdkapital (80.000 € = 50.000 € + 30.000 €)</div>
 <div class="leiste">
  <button class="btn" id="zur">◀ Zurück</button>
@@ -98,10 +98,10 @@ svg.nase{position:absolute;pointer-events:none;display:none}svg.nase.da{display:
 <script>
 const SCHRITTE = [
  {t:"Links siehst du das <b>Inventar</b> der Bäckerei Huber e. K., rechts eine leere <b>Bilanz</b>. Die Bilanz zeigt dasselbe wie das Inventar, nur kürzer und nebeneinander: links das <b>Vermögen (Aktiva)</b>, rechts, woher das Geld kommt <b>(Passiva)</b>. Tippe auf <b>Weiter</b>.", p:[]},
- {t:"<b>A. I. Anlagevermögen</b> wandert nach <b>links oben</b>.<br>① Kürzel: Maschinen → <b>MA</b>, Fuhrpark → <b>FP</b>. ② Seite: Vermögen, also <b>Aktiva</b>. ③ Platz: Diese Dinge bleiben lange im Betrieb (Nutzungsdauer), deshalb stehen sie <b>oben</b>.", p:["MA","FP"]},
- {t:"<b>A. II. Umlaufvermögen</b> wandert nach <b>links unten</b>.<br>Vorräte (ohne Kürzel, ausschreiben), Bank → <b>BK</b>, Kasse → <b>KA</b>. ③ Platz: Je schneller etwas zu Geld wird (Liquidität), desto weiter <b>unten</b>. Bargeld ist schon Geld: KA ganz unten.", p:["VO","BK","KA"]},
+ {t:"<b>A. I. Anlagevermögen</b> wandert nach <b>links oben</b>.<br>① Kürzel: Maschinen → <b>MA</b>, Fuhrpark → <b>FP</b>. ② Seite: Vermögen, also <b>Aktiva</b>. ③ Platz: Je länger es im Unternehmen bleibt (Nutzungsdauer), desto weiter <b>oben</b>.", p:["MA","FP"]},
+ {t:"<b>A. II. Umlaufvermögen</b> wandert nach <b>links unten</b>.<br>Vorräte (ohne Kürzel, ausschreiben), Bank → <b>BK</b>, Kasse → <b>KA</b>. ③ Platz: Je schneller es zu Geld wird (Liquidität), desto weiter <b>unten</b>. Bargeld ist schon Geld: KA ganz unten.", p:["VO","BK","KA"]},
  {t:"<b>C. Reinvermögen</b> wandert nach <b>rechts oben</b>: In der Bilanz heißt es <b>Eigenkapital (EK)</b>. Das ist das Geld des Inhabers. ② Seite: Passiva. ③ Platz: Das EK steht <b>immer oben</b>, auch wenn es im Inventar ganz unten steht.", p:["EK"]},
- {t:"<b>B. Schulden</b> wandern nach <b>rechts unten</b>: In der Bilanz heißen sie <b>Fremdkapital</b>.<br>Langfristige Bankverbindlichkeiten → <b>LBKV</b>, Verbindlichkeiten aus L. u. L. → <b>VE</b>. ③ Platz: Was bald bezahlt werden muss (Fälligkeit), steht <b>unten</b>.", p:["LBKV","VE"]},
+ {t:"<b>B. Schulden</b> wandern nach <b>rechts unten</b>: In der Bilanz heißen sie <b>Fremdkapital</b>.<br>Langfristige Bankverbindlichkeiten → <b>LBKV</b>, Verbindlichkeiten aus L. u. L. → <b>VE</b>. ③ Platz: Je früher es bezahlt werden muss (Fälligkeit), desto weiter <b>unten</b>.", p:["LBKV","VE"]},
  {t:"Fertig: Beide Seiten haben dieselbe Summe, <b>80.000 €</b>. Rechts stehen weniger Zeilen: Den leeren Platz sperrt die <b>Buchhalternase</b>. Die Summen werden doppelt unterstrichen.<br>Wie viel <b>Geld</b> die Bäckerei hat, steht ganz unten links bei BK und KA: 15.000 €.", p:[], ende:true}
 ];
 let s = 0;
