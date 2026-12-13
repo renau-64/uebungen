@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>So wird aus dem Inventar die Bilanz</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F7F7F7;font-family:"Comic Sans MS","Comic Neue",cursive;color:#111}
+.wrap{max-width:1100px;margin:0 auto;padding:14px}
+h1{font-size:24px;margin:4px 0 10px;padding:8px 14px;border:2px solid #222;border-radius:14px;background:#fff;display:inline-block}
+.info{background:#fff;border:2px solid #222;border-radius:14px;padding:12px 16px;font-size:19px;line-height:1.45;min-height:110px}
+.info b{color:#1F3864}
+.buehne{display:flex;gap:18px;align-items:flex-start;margin-top:14px;flex-wrap:wrap}
+.inv{flex:0 1 380px;background:#fff;border:2px solid #7F7F7F;border-radius:10px;padding:10px 12px;font-size:16px}
+.inv .z{display:flex;justify-content:space-between;padding:3px 6px;border-radius:6px;margin:2px 0;transition:opacity .5s}
+.inv .k{font-weight:bold}.inv .e{padding-left:14px}
+.inv .z.weg{opacity:.18}
+.bil{flex:1 1 520px;background:#fff;border-radius:10px;padding:10px 12px;position:relative}
+.bkopf{display:flex;justify-content:space-between;align-items:center;font-size:15px;border-bottom:4px solid #222;padding-bottom:4px}
+.bkopf b{font-size:18px}
+.t{display:grid;grid-template-columns:1fr 1fr;position:relative}
+.sp{min-height:20px}.sp.l{border-right:4px solid #222}
+.r{display:flex;justify-content:space-between;padding:0 8px;height:34px;align-items:center;border-bottom:1px dashed #BFBFBF;font-size:17px}
+.r.h{font-weight:bold}
+.r .v{visibility:hidden}.r.da .v{visibility:visible}
+.summe{display:grid;grid-template-columns:1fr 1fr}
+.summe div{display:flex;justify-content:flex-end;padding:4px 8px;font-weight:bold;font-size:17px;visibility:hidden}
+.summe.da div{visibility:visible;border-top:1.5px solid #222;border-bottom:5px double #0070C0}
+.summe div.l{border-right:4px solid #222}
+svg.nase{position:absolute;pointer-events:none;display:none}svg.nase.da{display:block}
+.flieg{position:fixed;z-index:9;border-radius:6px;padding:3px 6px;font-size:16px;display:flex;justify-content:space-between;
+ transition:all .9s ease-in-out;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.AV{background:#E2F0D9}.UV{background:#FFF2CC}.EK{background:#DEEBF7}.FK{background:#FBE4E4}
+.leiste{margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{font-family:inherit;font-size:19px;padding:10px 20px;border-radius:12px;border:2px solid #222;background:#fff;cursor:pointer}
+.btn.main{background:#222;color:#fff}.btn:disabled{opacity:.35;cursor:default}
+.stand{font-size:16px;color:#555}
+.merke{display:none;margin-top:14px;background:#F2F2F2;border:2px solid #222;border-radius:16px;padding:12px 18px;font-size:18px;line-height:1.5}
+.merke.da{display:block}
+@media (max-width:700px){.r{font-size:14px;height:30px;padding:0 4px}.inv{font-size:14px}.info{font-size:17px}}
+</style></head><body><div class="wrap">
+<h1>So wird aus dem Inventar die Bilanz</h1>
+<div class="info" id="info"></div>
+<div class="buehne">
+ <div class="inv" id="inv">
+  <div class="z k">Inventar Bäckerei Huber e. K., 31.12.2026</div>
+  <div class="z k">A. Vermögen</div>
+  <div class="z AV" data-g="AV">I. Anlagevermögen</div>
+  <div class="z e AV" id="i_MA" data-g="AV"><span>Maschinen (Backöfen)</span><span>40.000 €</span></div>
+  <div class="z e AV" id="i_FP" data-g="AV"><span>Fuhrpark (Lieferwagen)</span><span>20.000 €</span></div>
+  <div class="z UV" data-g="UV">II. Umlaufvermögen</div>
+  <div class="z e UV" id="i_VO" data-g="UV"><span>Vorräte (Mehl, Zucker)</span><span>5.000 €</span></div>
+  <div class="z e UV" id="i_BK" data-g="UV"><span>Bankguthaben</span><span>14.000 €</span></div>
+  <div class="z e UV" id="i_KA" data-g="UV"><span>Kassenbestand</span><span>1.000 €</span></div>
+  <div class="z k"><span>Summe des Vermögens</span><span>80.000 €</span></div>
+  <div class="z k FK" data-g="FK">B. Schulden</div>
+  <div class="z e FK" id="i_LBKV" data-g="FK"><span>Langfristige Bankverbindlichkeiten</span><span>25.000 €</span></div>
+  <div class="z e FK" id="i_VE" data-g="FK"><span>Verbindlichkeiten aus L. u. L.</span><span>5.000 €</span></div>
+  <div class="z k"><span>Summe der Schulden</span><span>30.000 €</span></div>
+  <div class="z k EK" id="i_EK" data-g="EK"><span>C. Reinvermögen (Eigenkapital)</span><span>50.000 €</span></div>
+ </div>
+ <div class="bil">
+  <div class="bkopf"><b>Aktiva</b><span>Bilanz der Bäckerei Huber e. K. zum 31.12.2026</span><b>Passiva</b></div>
+  <div class="t" id="t">
+   <div class="sp l">
+    <div class="r h" data-s="1"><span class="v">I. Anlagevermögen</span></div>
+    <div class="r" id="b_MA" data-s="1"><span class="v">1. MA</span><span class="v">40.000,00</span></div>
+    <div class="r" id="b_FP" data-s="1"><span class="v">2. FP</span><span class="v">20.000,00</span></div>
+    <div class="r h" data-s="2"><span class="v">II. Umlaufvermögen</span></div>
+    <div class="r" id="b_VO" data-s="2"><span class="v">1. Vorräte</span><span class="v">5.000,00</span></div>
+    <div class="r" id="b_BK" data-s="2"><span class="v">2. BK</span><span class="v">14.000,00</span></div>
+    <div class="r" id="b_KA" data-s="2"><span class="v">3. KA</span><span class="v">1.000,00</span></div>
+   </div>
+   <div class="sp" id="rechts">
+    <div class="r h" data-s="3"><span class="v">I. Eigenkapital</span></div>
+    <div class="r" id="b_EK" data-s="3"><span class="v">EK</span><span class="v">50.000,00</span></div>
+    <div class="r h" data-s="4"><span class="v">II. Fremdkapital</span></div>
+    <div class="r" id="b_LBKV" data-s="4"><span class="v">1. LBKV</span><span class="v">25.000,00</span></div>
+    <div class="r" id="b_VE" data-s="4"><span class="v">2. VE</span><span class="v">5.000,00</span></div>
+    <div class="r" id="leer1"></div><div class="r" id="leer2"></div>
+   </div>
+   <svg class="nase" id="nase"><path id="nasepfad" fill="none" stroke="#0070C0" stroke-width="3"/></svg>
+  </div>
+  <div class="summe" id="summe"><div class="l">80.000,00</div><div>80.000,00</div></div>
+ </div>
+</div>
+<div class="merke" id="merke"><b>Merke: Mit drei Fragen an den richtigen Platz</b><br>
+<b>① Kürzel:</b> Wie heißt der Posten kurz? (Vorräte haben kein Kürzel.)<br>
+<b>② Seite:</b> Vermögen (gehört uns) → <b>Aktiva</b> · Schulden oder Eigenkapital → <b>Passiva</b><br>
+<b>③ Platz:</b> EK steht oben auf der Passivseite. AV: bleibt lange → oben. UV: schnell zu Geld → unten. FK: bald fällig → unten.<br>
+<b>Bilanzgleichung:</b> Vermögen = Eigenkapital + Fremdkapital (80.000 € = 50.000 € + 30.000 €)</div>
+<div class="leiste">
+ <button class="btn" id="zur">◀ Zurück</button>
+ <button class="btn main" id="wei">Weiter ▶</button>
+ <button class="btn" id="neu">Von vorn</button>
+ <span class="stand" id="stand"></span>
+</div>
+</div>
+<script>
+const SCHRITTE = [
+ {t:"Links siehst du das <b>Inventar</b> der Bäckerei Huber e. K., rechts eine leere <b>Bilanz</b>. Die Bilanz zeigt dasselbe wie das Inventar, nur kürzer und nebeneinander: links das <b>Vermögen (Aktiva)</b>, rechts, woher das Geld kommt <b>(Passiva)</b>. Tippe auf <b>Weiter</b>.", p:[]},
+ {t:"<b>A. I. Anlagevermögen</b> wandert nach <b>links oben</b>.<br>① Kürzel: Maschinen → <b>MA</b>, Fuhrpark → <b>FP</b>. ② Seite: Vermögen, also <b>Aktiva</b>. ③ Platz: Diese Dinge bleiben lange im Betrieb (Nutzungsdauer), deshalb stehen sie <b>oben</b>.", p:["MA","FP"]},
+ {t:"<b>A. II. Umlaufvermögen</b> wandert nach <b>links unten</b>.<br>Vorräte (ohne Kürzel, ausschreiben), Bank → <b>BK</b>, Kasse → <b>KA</b>. ③ Platz: Je schneller etwas zu Geld wird (Liquidität), desto weiter <b>unten</b>. Bargeld ist schon Geld: KA ganz unten.", p:["VO","BK","KA"]},
+ {t:"<b>C. Reinvermögen</b> wandert nach <b>rechts oben</b>: In der Bilanz heißt es <b>Eigenkapital (EK)</b>. Das ist das Geld des Inhabers. ② Seite: Passiva. ③ Platz: Das EK steht <b>immer oben</b>, auch wenn es im Inventar ganz unten steht.", p:["EK"]},
+ {t:"<b>B. Schulden</b> wandern nach <b>rechts unten</b>: In der Bilanz heißen sie <b>Fremdkapital</b>.<br>Langfristige Bankverbindlichkeiten → <b>LBKV</b>, Verbindlichkeiten aus L. u. L. → <b>VE</b>. ③ Platz: Was bald bezahlt werden muss (Fälligkeit), steht <b>unten</b>.", p:["LBKV","VE"]},
+ {t:"Fertig: Beide Seiten haben dieselbe Summe, <b>80.000 €</b>. Rechts stehen weniger Zeilen: Den leeren Platz sperrt die <b>Buchhalternase</b>. Die Summen werden doppelt unterstrichen.<br>Wie viel <b>Geld</b> die Bäckerei hat, steht ganz unten links bei BK und KA: 15.000 €.", p:[], ende:true}
+];
+let s = 0;
+const $ = id => document.getElementById(id);
+function zeichneNase(){
+ const t=$('t').getBoundingClientRect(), r=$('rechts').getBoundingClientRect(), a=$('leer1').getBoundingClientRect(),
+       b=$('leer2').getBoundingClientRect(), n=$('nase');
+ n.style.left=(r.left-t.left)+'px'; n.style.top=(a.top-t.top)+'px'; n.setAttribute('width',r.width); n.setAttribute('height',b.bottom-a.top);
+ const w=r.width, h=b.bottom-a.top;
+ $('nasepfad').setAttribute('d',`M ${w-4} 2 L ${w*0.4} 2 L 10 ${h-2}`);
+}
+function zustand(k, animiert){
+ document.querySelectorAll('.r[data-s]').forEach(e=>e.classList.toggle('da', +e.dataset.s<=k));
+ const weg = new Set(); for(let i=1;i<=k;i++) SCHRITTE[i].p.forEach(p=>weg.add(p));
+ const gruppen = {1:"AV",2:"UV",3:"EK",4:"FK"}; const gw=new Set(); for(let i=1;i<=Math.min(k,4);i++) gw.add(gruppen[i]);
+ document.querySelectorAll('#inv .z[data-g]').forEach(e=>e.classList.toggle('weg', gw.has(e.dataset.g)));
+ $('summe').classList.toggle('da', k>=5); $('nase').classList.toggle('da', k>=5); $('merke').classList.toggle('da', k>=5);
+ if(k>=5) zeichneNase();
+ $('info').innerHTML = SCHRITTE[k].t; $('stand').textContent = `Schritt ${k+1} von ${SCHRITTE.length}`;
+ $('zur').disabled = k===0; $('wei').disabled = k===SCHRITTE.length-1;
+}
+function fliegen(k){
+ const teile = SCHRITTE[k].p; if(!teile.length){ zustand(k); return; }
+ // Ziele zunächst noch verdeckt lassen
+ document.querySelectorAll('.r[data-s]').forEach(e=>e.classList.toggle('da', +e.dataset.s<k));
+ teile.forEach((p,i)=>{
+  const q=$('i_'+p), z=$('b_'+p); const a=q.getBoundingClientRect(), b=z.getBoundingClientRect();
+  const c=q.cloneNode(true); c.removeAttribute('id'); c.className='flieg '+q.dataset.g;
+  Object.assign(c.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'}); document.body.append(c);
+  q.classList.add('weg');
+  setTimeout(()=>{ Object.assign(c.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px',opacity:.85}); }, 60+i*250);
+  setTimeout(()=>{ c.remove(); if(i===teile.length-1) zustand(k); }, 1100+i*250);
+ });
+ $('info').innerHTML = SCHRITTE[k].t;
+}
+$('wei').onclick=()=>{ if(s<SCHRITTE.length-1){ s++; fliegen(s); } };
+$('zur').onclick=()=>{ if(s>0){ s--; zustand(s); } };
+$('neu').onclick=()=>{ s=0; zustand(0); };
+window.addEventListener('resize',()=>{ if(s>=5) zeichneNase(); });
+zustand(0);
+</script></body></html>
