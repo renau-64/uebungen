@@ -21,7 +21,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 "Comic Sans MS","Comic Neue",cursive;overflow-x:clip;display:flex;flex-direction:column}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 "Comic Sans MS","Comic Neue","Chalkboard SE",Chalkboard,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
 .wrap{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-block:14px 12px;border-bottom:5px solid var(--red)}
 .logo{display:flex;align-items:center;gap:14px}
@@ -225,10 +225,10 @@ function draw(){
   ${tiles}
   <g transform="rotate(-14 ${W/2} ${sy})">
     <rect x="${W/2-pw*0.62}" y="${sy-fs*1.15}" width="${pw*1.24}" height="${fs*2.3}" rx="10" fill="var(--bg)" fill-opacity=".85" stroke="var(--red)" stroke-width="${Math.max(4,pw*0.03)}"/>
-    <text x="${W/2}" y="${sy+fs*0.38}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="var(--red)" font-family="Comic Sans MS, Comic Neue, cursive">KONTO GELÖSCHT</text>
+    <text x="${W/2}" y="${sy+fs*0.38}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="var(--red)" font-family="Comic Sans MS, Comic Neue, Chalkboard SE, sans-serif">KONTO GELÖSCHT</text>
   </g>
   <circle cx="${x+pw*0.95}" cy="${y+ph*0.06}" r="${pw*0.17}" fill="var(--red)"/>
-  <text x="${x+pw*0.95}" y="${y+ph*0.06+pw*0.06}" text-anchor="middle" font-size="${pw*0.15}" font-weight="700" fill="#fff" font-family="Comic Sans MS, Comic Neue, cursive">&lt;16</text>
+  <text x="${x+pw*0.95}" y="${y+ph*0.06+pw*0.06}" text-anchor="middle" font-size="${pw*0.15}" font-weight="700" fill="#fff" font-family="Comic Sans MS, Comic Neue, Chalkboard SE, sans-serif">&lt;16</text>
   </svg>`;
 }
 const ro=new ResizeObserver(draw);ro.observe(fig);

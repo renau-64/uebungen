@@ -21,7 +21,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 "Comic Sans MS","Comic Neue",cursive;overflow-x:clip;display:flex;flex-direction:column}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 "Comic Sans MS","Comic Neue","Chalkboard SE",Chalkboard,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
 .wrap{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-block:14px 12px;border-bottom:5px solid var(--red)}
 .logo{display:flex;align-items:center;gap:14px}
@@ -205,7 +205,7 @@ document.addEventListener('keydown',e=>{
 const fig=document.getElementById('fig');
 function draw(){
   const W=fig.clientWidth,H=fig.clientHeight;
-  const k=Math.min(W/400,H/480),f='font-family="Comic Sans MS, Comic Neue, cursive" font-weight="700" text-anchor="middle"';
+  const k=Math.min(W/400,H/480),f='font-family="Comic Sans MS, Comic Neue, Chalkboard SE, sans-serif" font-weight="700" text-anchor="middle"';
   fig.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Geschenkpaket mit Anhänger: Zurück?">
   <g transform="translate(${W/2-200*k} ${H/2-240*k}) scale(${k})">
     <ellipse cx="200" cy="470" rx="150" ry="10" fill="var(--line)"/>
