@@ -315,7 +315,7 @@ function setzeRichtung(k, r, el){
   if (Object.keys(richtung).length < 2) { rueck("Richtig. Jetzt das zweite Konto.", true); return; }
   if (!fehlerR) punkte++;
   rueck("Richtig! Jetzt kommt das Kino.", true);
-  $("aufgabe").textContent = "Schau zu.";
+  $("aufgabe").textContent = "Schau zu, was in den Konten passiert.";
   knoepfe("");
   kino(v).then(() => {
     $("aufgabe").textContent = "Das ist der Buchungssatz.";
@@ -406,7 +406,7 @@ async function rueckKino(){
   if (sperre) return;
   knoepfe(""); const v = R[nr];
   await kino(v);
-  $("aufgabe").textContent = "Schreibe in einem Satz, was passiert ist.";
+  $("aufgabe").textContent = "Formuliere den Geschäftsvorfall in einem Satz.";
   knoepfe(`<textarea id="antwort" placeholder="Brettwerk …"></textarea><br>${NOCHMAL}<button class="haupt" onclick="vergleiche()">Mit dem Beleg vergleichen</button>`);
 }
 
