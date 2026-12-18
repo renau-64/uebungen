@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buchungs-Kino – Brettwerk</title>
+<style>
+  body{margin:0;font-family:"Comic Sans MS","Chalkboard SE",cursive;background:#fbf8f1;color:#2b2b2b}
+  header{padding:8px 18px;background:#fff;border-bottom:2px solid #e3dccb;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+  header h1{font-size:20px;margin:0}
+  #fortschritt{font-size:15px;color:#666}
+  #legende{display:flex;gap:6px;flex-wrap:wrap;padding:6px 18px;background:#f4efe3;font-size:13px}
+  .chip{border-radius:12px;padding:2px 9px;color:#fff}
+  main{max-width:1080px;margin:0 auto;padding:12px}
+  /* Belegarten */
+  .kontoauszug{--f:#1e6fb8}.rechnung{--f:#e07a1f}.barbeleg{--f:#2e8b57}.vertrag{--f:#7b4fa8}.allgemein{--f:#777}
+  .chip{background:var(--f)}
+  #oben{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+  #links{width:400px;max-width:100%}
+  #aufgabe{background:#222;color:#fff;font-weight:bold;font-size:19px;padding:10px 14px;border-radius:6px;margin-bottom:12px}
+  #situation{font-size:16px;background:#fff;border-left:5px solid #ffd54f;padding:6px 10px;margin-bottom:8px;border-radius:4px}
+  #situation b{display:block;font-size:14px;color:#7a5a00}
+  .tipp{background:#fff59d;padding:10px 12px;transform:rotate(-1.5deg);box-shadow:3px 4px 0 #d9cf6a;font-size:16px;max-width:420px;color:#333}
+  .tipp b{display:block}
+  #ende{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:20;color:#fff;font-size:28px;text-align:center;padding:20px}
+  #ende .gross{font-size:60px;font-weight:bold}
+  #beleg{background:#fff;border:2px solid var(--f,#bbb);border-radius:6px;box-shadow:3px 3px 0 #ddd;font-size:14px;overflow:hidden}
+  #beleg .bk{background:var(--f);color:#fff;padding:5px 10px;display:flex;justify-content:space-between;font-weight:bold;font-size:16px}
+  #beleg .inh{padding:8px 10px}
+  #beleg .klein{font-size:12px;color:#666}
+  #beleg table{width:100%;border-collapse:collapse;margin-top:6px}
+  #beleg td,#beleg th{padding:3px 4px;text-align:left;font-size:13px}
+  #beleg th{border-bottom:1px solid #999;font-size:12px;color:#555}
+  #beleg td.r,#beleg th.r{text-align:right;white-space:nowrap}
+  .pfeile button{white-space:nowrap}
+  #beleg tr.summe td{border-top:2px solid #333;font-weight:bold}
+  #beleg .unterschrift{margin-top:10px;border-top:1px solid #999;width:60%;font-size:11px;color:#777}
+  #beleg.frage{display:flex;align-items:center;justify-content:center;font-size:60px;color:#bbb;min-height:150px;border-color:#ccc}
+  #auftrag{flex:1;min-width:260px}
+  #auftrag .text{font-size:18px;margin-bottom:8px}
+  #rueck{font-size:15px;min-height:22px;color:#b04a00;margin-bottom:6px}
+  #rueck.gut{color:#2e7d32}
+  button{font-family:inherit;font-size:16px;padding:7px 14px;border-radius:8px;border:2px solid #555;background:#fff;cursor:pointer}
+  button.haupt{background:#ffd54f;border-color:#c79a00}
+  textarea{font-family:inherit;font-size:16px;width:100%;height:60px;box-sizing:border-box;border:2px solid #aaa;border-radius:6px;padding:6px;margin-bottom:6px}
+  #film{min-height:26px;margin-top:12px;font-size:17px;text-align:center;color:#1565c0}
+  #konten{display:flex;gap:14px;margin-top:6px;flex-wrap:wrap;align-items:stretch}
+  #partner{width:140px;background:#eee;border-radius:10px;padding:8px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+  #partner .ic{font-size:34px}
+  #partner .nm{font-size:13px;margin-top:4px}
+  #partner .lb{font-size:11px;color:#777}
+  #partner.leer{opacity:.35}
+  .gruppe{border-radius:10px;padding:8px}
+  .gruppe h2{font-size:15px;margin:0 0 6px;color:#555}
+  #aktiv{background:#e7f1fb;flex:2;min-width:300px}
+  #passiv{background:#fdeee0;flex:1;min-width:160px}
+  .raster{display:grid;gap:10px}
+  #aktiv .raster{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tk{min-width:0;background:#fff;border:2px solid transparent;border-radius:8px;padding:6px 8px;cursor:pointer}
+  .tk.gewaehlt{border-color:#c79a00;background:#fff8dc}
+  .tk.richtig{border-color:#2e7d32}
+  .tk .best{font-size:13px;color:#555;text-align:right}
+  .tk .name{text-align:center;font-size:12px;color:#666;line-height:1.1;min-height:26px}
+  .tk .t{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid #333;margin-top:2px}
+  .tk .t>div{min-height:46px;padding:2px 4px;font-size:14px}
+  .tk .t>div:first-child{border-right:2px solid #333}
+  .tk .t .neu{white-space:nowrap;font-size:13px}
+  .tk .kopf{display:flex;justify-content:space-between;font-weight:bold}
+  .tk .kopf span:nth-child(2){font-size:17px}
+  .pfeile{display:none;justify-content:center;gap:6px;margin-top:4px;flex-wrap:wrap}
+  .pfeile button{padding:2px 8px;font-size:13px}
+  .pfeile button.an{background:#ffd54f}
+  #satz{margin-top:14px;background:#fff;border:2px solid #e3dccb;border-radius:8px;padding:10px 14px;min-height:56px}
+  #satz .bs{font-size:22px;font-weight:bold}
+  #satz .regel{font-size:16px;color:#333;margin-top:6px;line-height:1.5}
+  #satz .art{font-size:16px;font-weight:bold;color:#7a5a00;margin-top:4px}
+  .token{position:fixed;z-index:10;font-size:20px;background:#fff;border:2px solid #555;border-radius:20px;padding:3px 10px;white-space:nowrap;pointer-events:none;left:0;top:0;visibility:hidden;box-shadow:2px 2px 0 #ccc}
+  .neu{color:#1565c0}
+</style>
+</head>
+<body>
+<header><h1>Buchungs-Kino: Brettwerk Skateboards e. K.</h1><div id="fortschritt"></div></header>
+<div id="legende">
+  <span class="chip kontoauszug">🏦 Kontoauszug</span>
+  <span class="chip rechnung">🧾 Rechnung</span>
+  <span class="chip barbeleg">💶 Ein-/Auszahlungsbeleg</span>
+  <span class="chip vertrag">📄 Vertrag</span>
+  <span class="chip allgemein">📌 sonstiger Geschäftsfall</span>
+</div>
+<main>
+  <div id="aufgabe"></div>
+  <div id="oben">
+    <div id="links"><div id="situation"></div><div id="beleg"></div></div>
+    <div id="auftrag"><div id="rueck"></div><div id="knoepfe"></div></div>
+  </div>
+  <div id="film"></div>
+  <div id="konten">
+    <div id="partner"></div>
+    <div class="gruppe" id="aktiv"><h2>Aktivkonten</h2><div class="raster"></div></div>
+    <div class="gruppe" id="passiv"><h2>Passivkonten</h2><div class="raster"></div></div>
+  </div>
+  <div id="satz"></div>
+</main>
+<div id="ende"></div>
+<script>
+const K = {
+  KA:  {n:"Kasse", t:"A", b:1500},
+  BK:  {n:"Bank", t:"A", b:30000},
+  FP:  {n:"Fuhrpark", t:"A", b:18000},
+  BGA: {n:"Büromöbel und sonstige Geschäftsausstattung", t:"A", b:6000},
+  VE:  {n:"Verbindlichkeiten aus Lieferungen und Leistungen", t:"P", b:6000},
+  LBKV:{n:"Langfristige Bankverbindlichkeiten", t:"P", b:20000}
+};
+const BANK = "Hallertauer Bank eG";
+const TYP = {kontoauszug:"🏦 Kontoauszug", rechnung:"🧾 Rechnung", barbeleg:"💶", vertrag:"📄", allgemein:"📌"};
+
+const V = [
+  {typ:"barbeleg", titel:"Einzahlungsbeleg", worte:"fünfhundert", datum:"12.01.2027",
+   situation:"Nach einem guten Verkaufstag ist viel Bargeld in der Kasse. Jonas Albrecht bringt einen Teil zur Bank.",
+   partner:null, s:"BK", h:"KA", betrag:500, art:"Aktivtausch",
+   wege:[{von:"KA", nach:"BK", icon:"💶 500 €", film:"Das Bargeld geht aus der Kasse auf das Bankkonto."}]},
+  {typ:"kontoauszug", datum:"13.01.2027", text:"Überweisung an Autohaus Brandl GmbH, Rechnung Nr. 2214 (Lieferwagen)",
+   situation:"Brettwerk braucht für die vielen Bestellungen einen zweiten Lieferwagen. Heute kommt der Kontoauszug.",
+   partner:{ic:"🚗", nm:"Autohaus Brandl GmbH"}, s:"FP", h:"BK", betrag:20000, art:"Aktivtausch",
+   wege:[{von:"BK", nach:"partner", icon:"💶 20.000 €", film:"Das Geld geht vom Bankkonto an das Autohaus."},
+         {von:"partner", nach:"FP", icon:"🚚 Lieferwagen", film:"Der Lieferwagen kommt in den Fuhrpark."}]},
+  {typ:"rechnung", von:"Regalbau Huber e. K.", adr:"Industriestraße 3, 84056 Rottenburg a. d. Laaber", nr:"RH-0412", datum:"14.01.2027",
+   pos:"1 Schwerlastregal für das Lager", ziel:"Zahlbar innerhalb von 30 Tagen.",
+   situation:"Im Lager stapeln sich die Skateboard-Decks. Mit dem neuen Regal kommt diese Rechnung.",
+   partner:{ic:"🏭", nm:"Regalbau Huber e. K."}, s:"BGA", h:"VE", betrag:2000, art:"Aktiv-Passiv-Mehrung",
+   wege:[{von:"partner", nach:"BGA", icon:"🗄️ Regal", film:"Das Regal kommt zu Brettwerk."},
+         {von:"partner", nach:"VE", icon:"🧾 offene Rechnung", film:"Brettwerk hat noch nicht bezahlt: Es entsteht eine Schuld."}]},
+  {typ:"kontoauszug", datum:"10.02.2027", text:"Überweisung an Regalbau Huber e. K., Rechnung RH-0412 vom 14.01.2027",
+   situation:"Die Rechnung für das Regal ist fällig. Heute kommt der Kontoauszug.",
+   partner:{ic:"🏭", nm:"Regalbau Huber e. K."}, s:"VE", h:"BK", betrag:2000, art:"Aktiv-Passiv-Minderung",
+   wege:[{von:"BK", nach:"partner", icon:"💶 2.000 €", film:"Das Geld geht vom Bankkonto an Regalbau Huber."},
+         {von:"VE", nach:"partner", icon:"🧾 Rechnung bezahlt", film:"Die Schuld ist beglichen."}]},
+  {typ:"vertrag", titel:"Darlehensvertrag", datum:"15.02.2027",
+   zeilen:[["Darlehensgeber", BANK],["Darlehensnehmer","Brettwerk Skateboards e. K."],["Zweck","Umwandlung einer Liefererschuld bei Holzhandel Maier GmbH in ein Darlehen"],["Laufzeit","5 Jahre"]],
+   situation:"Brettwerk kann eine Rechnung von Holzhandel Maier GmbH jetzt nicht bezahlen. Die Bank hilft.",
+   partner:{ic:"🏦", nm:BANK}, s:"VE", h:"LBKV", betrag:5000, art:"Passivtausch",
+   wege:[{von:"VE", nach:"LBKV", icon:"🧾 Liefererschuld", wird:"📄 Darlehen", film:"Die Schuld beim Lieferer wird zur Schuld bei der Bank."}]}
+];
+// Darstellung wechselt: Text und Beleg, nur Beleg, nur Text
+["beide","beleg","beide","text","beleg"].forEach((z, i) => V[i].zeige = z);
+V[3].situation = "Brettwerk überweist 2.000 € an Regalbau Huber e. K. Damit ist die Rechnung für das Regal bezahlt.";
+const FRAGE = {
+  KA:"mehr oder weniger Bargeld in der Kasse", BK:"mehr oder weniger Geld auf dem Bankkonto",
+  FP:"mehr oder weniger Fahrzeuge", BGA:"mehr oder weniger Büromöbel und Geschäftsausstattung",
+  VE:"mehr oder weniger Schulden bei Lieferern", LBKV:"mehr oder weniger Schulden bei der Bank"
+};
+let punkte = 0, fehlerK = false, fehlerR = false;
+const R = [
+  {typ:"barbeleg", titel:"Auszahlungsbeleg", worte:"dreihundert", datum:"01.03.2027", partner:null, s:"KA", h:"BK", betrag:300,
+   wege:[{von:"BK", nach:"KA", icon:"💶 300 €"}],
+   text:"Brettwerk hebt 300 € vom Bankkonto ab und legt das Geld in die Kasse."},
+  {typ:"kontoauszug", datum:"03.03.2027", text:"Überweisung an Büro Wimmer GmbH, Rechnung Nr. 88 (Schreibtisch)",
+   partner:{ic:"🪑", nm:"Büro Wimmer GmbH"}, s:"BGA", h:"BK", betrag:1000,
+   wege:[{von:"BK", nach:"partner", icon:"💶 1.000 €"},{von:"partner", nach:"BGA", icon:"🪑 Schreibtisch"}],
+   text:"Brettwerk kauft einen Schreibtisch für das Büro und bezahlt per Banküberweisung."},
+  {typ:"rechnung", von:"Autohaus Brandl GmbH", adr:"Abensberger Straße 20, 84048 Mainburg", nr:"2301", datum:"05.03.2027",
+   pos:"1 Anhänger für den Lieferwagen", ziel:"Zahlbar innerhalb von 30 Tagen.",
+   partner:{ic:"🚗", nm:"Autohaus Brandl GmbH"}, s:"FP", h:"VE", betrag:8000,
+   wege:[{von:"partner", nach:"FP", icon:"🚚 Anhänger"},{von:"partner", nach:"VE", icon:"🧾 offene Rechnung"}],
+   text:"Brettwerk kauft einen Anhänger für den Lieferwagen auf Ziel."}
+];
+
+const eur = x => x.toLocaleString("de-DE", {minimumFractionDigits:2}) + " €";
+const eur0 = x => x.toLocaleString("de-DE") + " €";
+const $ = id => document.getElementById(id);
+const warte = ms => new Promise(r => setTimeout(r, ms));
+let modus = "vor", nr = 0, gewaehlt = [], richtung = {}, sperre = false;
+
+function kontenBauen(){
+  for (const [k, d] of Object.entries(K)) {
+    const el = document.createElement("div");
+    el.className = "tk"; el.id = "tk_" + k;
+    el.innerHTML = `<div class="best">Bestand: <b>${eur0(d.b)}</b></div>
+      <div class="kopf"><span>S</span><span>${k}</span><span>H</span></div>
+      <div class="name">${d.n}</div>
+      <div class="t"><div class="soll"></div><div class="haben"></div></div>
+      <div class="pfeile"><button data-r="auf">↑ nimmt zu</button><button data-r="ab">↓ nimmt ab</button></div>`;
+    el.onclick = e => { if (!e.target.dataset.r) waehle(k); };
+    el.querySelectorAll(".pfeile button").forEach(b => b.onclick = () => setzeRichtung(k, b.dataset.r, el));
+    $(d.t === "A" ? "aktiv" : "passiv").querySelector(".raster").appendChild(el);
+  }
+}
+
+function belegHTML(v){
+  const kopf = (links, rechts) => `<div class="bk"><span>${links}</span><span>${rechts || ""}</span></div>`;
+  if (v.typ === "kontoauszug") {
+    const minus = v.h === "BK";
+    const neu = v.altBK + (minus ? -v.betrag : v.betrag);
+    return kopf("🏦 Kontoauszug", BANK) + `<div class="inh">
+      <div class="klein">Kontoinhaber: Brettwerk Skateboards e. K. · Auszug vom ${v.datum}</div>
+      <table><tr><th>Datum</th><th>Buchungstext</th><th class="r">Betrag</th></tr>
+      <tr><td></td><td>alter Kontostand</td><td class="r">${eur(v.altBK)}</td></tr>
+      <tr><td>${v.datum.slice(0,6)}</td><td>${v.text}</td><td class="r">${minus ? "− " : "+ "}${eur(v.betrag)}</td></tr>
+      <tr class="summe"><td></td><td>neuer Kontostand</td><td class="r">${eur(neu)}</td></tr></table></div>`;
+  }
+  if (v.typ === "rechnung") {
+    return kopf("🧾 Rechnung", "Nr. " + v.nr) + `<div class="inh">
+      <b>${v.von}</b><div class="klein">${v.adr}</div>
+      <div style="margin-top:6px">an: Brettwerk Skateboards e. K.<br><span class="klein">Rollbahnweg 14, 84048 Mainburg</span></div>
+      <div class="klein" style="text-align:right">Datum: ${v.datum}</div>
+      <table><tr><th>Artikel</th><th class="r">Betrag</th></tr>
+      <tr><td>${v.pos}</td><td class="r">${eur(v.betrag)}</td></tr>
+      <tr class="summe"><td>Rechnungsbetrag</td><td class="r">${eur(v.betrag)}</td></tr></table>
+      <div class="klein" style="margin-top:4px">${v.ziel}</div></div>`;
+  }
+  if (v.typ === "barbeleg") {
+    return kopf("💶 " + v.titel, BANK) + `<div class="inh">
+      <div>Kontoinhaber: <b>Brettwerk Skateboards e. K.</b></div>
+      <table><tr><td>Betrag</td><td class="r"><b>${eur(v.betrag)}</b></td></tr>
+      <tr><td>in Worten</td><td class="r">${v.worte} Euro</td></tr>
+      <tr><td>Datum</td><td class="r">${v.datum}</td></tr></table>
+      <div class="unterschrift">Unterschrift Jonas Albrecht</div></div>`;
+  }
+  if (v.typ === "vertrag") {
+    return kopf("📄 " + v.titel, v.datum) + `<div class="inh"><table>` +
+      v.zeilen.map(([a, b]) => `<tr><td class="klein">${a}</td><td>${b}</td></tr>`).join("") +
+      `<tr class="summe"><td>Darlehensbetrag</td><td>${eur(v.betrag)}</td></tr></table>
+      <div class="unterschrift">Unterschriften Bank und Jonas Albrecht</div></div>`;
+  }
+  return kopf("📌 Geschäftsfall", v.datum) + `<div class="inh">${v.text}</div>`;
+}
+
+function belegZeigen(v, verdeckt){
+  const b = $("beleg");
+  if (verdeckt) { b.className = "frage"; b.innerHTML = "?"; return; }
+  b.className = v.typ; b.innerHTML = belegHTML(v);
+}
+
+function partnerZeigen(p){
+  const el = $("partner");
+  el.className = p ? "" : "leer";
+  el.innerHTML = p ? `<div class="lb">Geschäftspartner</div><div class="ic">${p.ic}</div><div class="nm">${p.nm}</div>`
+                   : `<div class="lb">Geschäftspartner</div><div class="ic">–</div><div class="nm">keiner beteiligt</div>`;
+}
+
+function knoepfe(html){ $("knoepfe").innerHTML = html; }
+function rueck(t, gut){
+  const el = $("rueck");
+  if (gut || !t) { el.textContent = t; el.className = gut ? "gut" : ""; }
+  else { el.className = "tipp"; el.innerHTML = "<b>Tipp:</b>" + t; }
+}
+function aufraeumen(){
+  gewaehlt = []; richtung = {};
+  document.querySelectorAll(".tk").forEach(e => { e.classList.remove("gewaehlt","richtig"); e.querySelector(".pfeile").style.display = "none"; e.querySelectorAll(".pfeile button").forEach(b => b.classList.remove("an")); });
+}
+
+function start(){
+  aufraeumen(); $("satz").innerHTML = ""; $("film").textContent = ""; rueck("");
+  const v = (modus === "vor" ? V : R)[nr];
+  v.altBK = K.BK.b;
+  partnerZeigen(v.partner);
+  if (modus === "vor") {
+    $("fortschritt").textContent = `Geschäftsvorfall ${nr + 1} von ${V.length}`;
+    fehlerK = false; fehlerR = false;
+    $("situation").style.display = v.zeige === "beleg" ? "none" : "";
+    $("situation").innerHTML = "<b>Geschäftsvorfall:</b>" + v.situation;
+    $("beleg").style.display = v.zeige === "text" ? "none" : "";
+    belegZeigen(v);
+    const lies = {beide:"Lies den Geschäftsvorfall und den Beleg.", beleg:"Lies den Beleg.", text:"Lies den Geschäftsvorfall."}[v.zeige];
+    $("aufgabe").textContent = lies + " Tippe die zwei Konten an, die sich ändern.";
+    knoepfe("");
+  } else {
+    $("fortschritt").textContent = `Rückwärts: ${nr + 1} von ${R.length}`;
+    $("situation").style.display = "none";
+    $("beleg").style.display = "";
+    belegZeigen(v, true);
+    $("aufgabe").textContent = "Teil 2: Der Beleg ist verdeckt. Sieh dir an, was in den Konten passiert.";
+    knoepfe(`<button class="haupt" onclick="rueckKino()">▶ Kino abspielen</button>`);
+  }
+}
+
+function waehle(k){
+  if (modus !== "vor" || sperre) return;
+  if (document.querySelector(".tk.richtig")) return;
+  const el = $("tk_" + k);
+  if (gewaehlt.includes(k)) { gewaehlt = gewaehlt.filter(x => x !== k); el.classList.remove("gewaehlt"); return; }
+  if (gewaehlt.length >= 2) return;
+  gewaehlt.push(k); el.classList.add("gewaehlt");
+  if (gewaehlt.length === 2) pruefeKonten();
+}
+
+function pruefeKonten(){
+  const v = V[nr];
+  if (!(gewaehlt.includes(v.s) && gewaehlt.includes(v.h))) {
+    rueck("Lies den Geschäftsvorfall noch einmal. Überlege: Wovon hat Brettwerk danach mehr oder weniger, zum Beispiel Geld, Fahrzeuge oder Schulden?");
+    fehlerK = true; sperre = true;
+    setTimeout(() => { aufraeumen(); sperre = false; }, 1300);
+    return;
+  }
+  if (!fehlerK) punkte++;
+  rueck("Richtig, diese zwei Konten ändern sich.", true);
+  gewaehlt.forEach(k => { const el = $("tk_" + k); el.classList.add("richtig"); el.querySelector(".pfeile").style.display = "flex"; });
+  $("aufgabe").textContent = "Nimmt der Bestand zu oder ab? Tippe bei beiden Konten.";
+}
+
+function richtig(v, k){
+  const aktiv = K[k].t === "A";
+  return k === v.s ? (aktiv ? "auf" : "ab") : (aktiv ? "ab" : "auf");
+}
+
+function setzeRichtung(k, r, el){
+  if (modus !== "vor" || sperre || richtung[k]) return;
+  const v = V[nr];
+  if (richtig(v, k) !== r) {
+    rueck(`${k} ist ein ${K[k].t === "A" ? "Aktivkonto" : "Passivkonto"}. Überlege noch einmal: Hat Brettwerk danach ${FRAGE[k]}?`);
+    fehlerR = true;
+    return;
+  }
+  richtung[k] = r;
+  el.querySelectorAll(".pfeile button").forEach(b => b.classList.toggle("an", b.dataset.r === r));
+  if (Object.keys(richtung).length < 2) { rueck("Richtig. Jetzt das zweite Konto.", true); return; }
+  if (!fehlerR) punkte++;
+  rueck("Stimmt. Jetzt läuft das Kino.", true);
+  $("aufgabe").textContent = "Schau zu, was in den Konten passiert.";
+  knoepfe("");
+  kino(v).then(() => {
+    $("aufgabe").textContent = "So sieht der Buchungssatz aus.";
+    knoepfe(NOCHMAL + (nr < V.length - 1 ? `<button class="haupt" onclick="weiter()">Nächster Geschäftsvorfall →</button>`
+                              : `<button class="haupt" onclick="teil2()">Weiter zu Teil 2 →</button>`));
+  });
+}
+
+function mitte(el){ const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+
+async function fliege(w){
+  const ziel = x => x === "partner" ? $("partner") : $("tk_" + x);
+  const t = document.createElement("div");
+  t.className = "token"; t.textContent = w.icon; document.body.appendChild(t);
+  const bw = t.offsetWidth / 2, bh = t.offsetHeight / 2;
+  const [x1, y1] = mitte(ziel(w.von)), [x2, y2] = mitte(ziel(w.nach));
+  const hx = (x1 + x2) / 2, hy = Math.min(y1, y2) - 90;   // Scheitel des Bogens
+  const frames = [];
+  for (let i = 0; i <= 24; i++) {
+    const s = i / 24, u = 1 - s;
+    const x = u*u*x1 + 2*u*s*hx + s*s*x2, y = u*u*y1 + 2*u*s*hy + s*s*y2;
+    frames.push({transform:`translate(${x - bw}px,${y - bh}px)`, opacity: i === 0 ? 0 : 1});
+  }
+  t.style.transform = frames[0].transform; t.style.visibility = "visible";
+  if (w.film) $("film").textContent = w.film;
+  await t.animate([{transform:frames[0].transform, opacity:0},{transform:frames[0].transform, opacity:1}], {duration:200, fill:"forwards"}).finished;
+  await t.animate(frames.map(f => ({transform:f.transform})), {duration:1300, easing:"ease-in-out", fill:"forwards"}).finished;
+  if (w.wird) { await warte(200); t.textContent = w.wird; await warte(700); }
+  await t.animate([{opacity:1},{opacity:0}], {duration:250, fill:"forwards"}).finished;
+  t.remove();
+}
+
+async function schreibe(el, text, tempo = 30){
+  const s = document.createElement("div"); s.className = "neu"; el.appendChild(s);
+  for (const c of text) { s.textContent += c; await warte(tempo); }
+}
+
+async function eintrag(v, k){
+  const el = $("tk_" + k);
+  const istSoll = k === v.s;
+  await schreibe(el.querySelector(istSoll ? ".soll" : ".haben"), `${istSoll ? v.h : v.s} ${eur0(v.betrag)}`);
+  K[k].b += (istSoll === (K[k].t === "A")) ? v.betrag : -v.betrag;
+  el.querySelector(".best b").textContent = eur0(K[k].b);
+  await warte(250);
+}
+
+async function kino(v){
+  sperre = true;
+  const fertig = new Set();
+  for (const w of v.wege) {
+    await fliege(w);
+    for (const k of [w.von, w.nach]) if (K[k] && !fertig.has(k)) { fertig.add(k); await eintrag(v, k); }
+  }
+  for (const k of [v.s, v.h]) if (!fertig.has(k)) { fertig.add(k); await eintrag(v, k); }
+  $("film").textContent = "";
+  $("satz").innerHTML = `<div class="bs"></div><div class="regel"></div><div class="art"></div>`;
+  await schreibe($("satz").querySelector(".bs"), `${v.s}  an  ${v.h}   ${eur0(v.betrag)}`, 40);
+  if (v.art) {
+    const zeile = (k, seite) => `${k} ist ein ${K[k].t === "A" ? "Aktivkonto" : "Passivkonto"} und nimmt ${richtig(v, k) === "auf" ? "zu" : "ab"} → ${seite}.`;
+    const rg = $("satz").querySelector(".regel");
+    await schreibe(rg, zeile(v.s, "Soll"), 20);
+    await schreibe(rg, zeile(v.h, "Haben"), 20);
+    await schreibe($("satz").querySelector(".art"), v.art, 30);
+  }
+  sperre = false;
+}
+
+const NOCHMAL = `<button onclick="nochmal()">↺ Kino nochmal</button> `;
+async function nochmal(){
+  if (sperre) return; sperre = true;
+  for (const w of ((modus === "vor" ? V : R)[nr]).wege) await fliege(w);
+  $("film").textContent = ""; sperre = false;
+}
+
+function zeigeEnde(){
+  const max = V.length * 2;
+  const [farbe, satz] = punkte >= 8 ? ["#2e7d32", "Super, das sitzt!"] : punkte >= 5 ? ["#ef8f00", "Gut, ein paar Stellen üben wir noch."] : ["#c62828", "Schau dir die Buchungen noch einmal an."];
+  const e = $("ende");
+  e.style.background = farbe; e.style.display = "flex";
+  e.innerHTML = `<div class="gross">${punkte} von ${max}</div><div>beim ersten Versuch richtig</div><div style="margin-top:14px">${satz}</div>
+    <div style="font-size:18px;margin-top:24px">Halte dein iPad hoch.</div>`;
+}
+
+function weiter(){ nr++; start(); }
+function teil2(){ modus = "rueck"; nr = 0; start(); }
+
+async function rueckKino(){
+  if (sperre) return;
+  knoepfe(""); const v = R[nr];
+  await kino(v);
+  $("aufgabe").textContent = "Formuliere den Geschäftsvorfall in einem Satz.";
+  knoepfe(`<textarea id="antwort" placeholder="Brettwerk …"></textarea><br>${NOCHMAL}<button class="haupt" onclick="vergleiche()">Mit dem Beleg vergleichen</button>`);
+}
+
+function vergleiche(){
+  const v = R[nr];
+  belegZeigen(v);
+  rueck("Vergleiche mit dem Beleg: " + v.text, true);
+  knoepfe(nr < R.length - 1 ? `<button class="haupt" onclick="weiter()">Nächste Buchung →</button>`
+                            : `<button class="haupt" onclick="zeigeEnde()">Fertig: Ergebnis zeigen</button>`);
+}
+
+kontenBauen(); start();
+</script>
+</body>
+</html>
