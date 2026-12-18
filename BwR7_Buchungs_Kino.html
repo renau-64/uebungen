@@ -134,7 +134,7 @@ const V = [
    situation:"Die Rechnung für das Regal ist fällig. Heute kommt der Kontoauszug.",
    partner:{ic:"🏭", nm:"Regalbau Huber e. K."}, s:"VE", h:"BK", betrag:2000, art:"Aktiv-Passiv-Minderung",
    wege:[{von:"BK", nach:"partner", icon:"💶 2.000 €", film:"Das Geld geht vom Bankkonto an Regalbau Huber."},
-         {von:"VE", nach:"partner", icon:"🧾 Rechnung bezahlt", film:"Die Schuld ist beglichen."}]},
+         {von:"VE", nach:"partner", icon:"🧾 Rechnung bezahlt", film:"Die Schuld ist bezahlt."}]},
   {typ:"vertrag", titel:"Darlehensvertrag", datum:"15.02.2027",
    zeilen:[["Darlehensgeber", BANK],["Darlehensnehmer","Brettwerk Skateboards e. K."],["Zweck","Umwandlung einer Liefererschuld bei Holzhandel Maier GmbH in ein Darlehen"],["Laufzeit","5 Jahre"]],
    situation:"Brettwerk kann eine Rechnung von Holzhandel Maier GmbH jetzt nicht bezahlen. Die Bank hilft.",
@@ -179,7 +179,7 @@ function kontenBauen(){
       <div class="kopf"><span>S</span><span>${k}</span><span>H</span></div>
       <div class="name">${d.n}</div>
       <div class="t"><div class="soll"></div><div class="haben"></div></div>
-      <div class="pfeile"><button data-r="auf">↑ nimmt zu</button><button data-r="ab">↓ nimmt ab</button></div>`;
+      <div class="pfeile"><button data-r="auf">↑ mehr</button><button data-r="ab">↓ weniger</button></div>`;
     el.onclick = e => { if (!e.target.dataset.r) waehle(k); };
     el.querySelectorAll(".pfeile button").forEach(b => b.onclick = () => setzeRichtung(k, b.dataset.r, el));
     $(d.t === "A" ? "aktiv" : "passiv").querySelector(".raster").appendChild(el);
@@ -261,15 +261,14 @@ function start(){
     $("situation").innerHTML = "<b>Geschäftsvorfall:</b>" + v.situation;
     $("beleg").style.display = v.zeige === "text" ? "none" : "";
     belegZeigen(v);
-    const lies = {beide:"Lies den Geschäftsvorfall und den Beleg.", beleg:"Lies den Beleg.", text:"Lies den Geschäftsvorfall."}[v.zeige];
-    $("aufgabe").textContent = lies + " Tippe die zwei Konten an, die sich ändern.";
+    $("aufgabe").textContent = "Tippe die zwei Konten an, die zum Geschäftsvorfall gehören.";
     knoepfe("");
   } else {
     $("fortschritt").textContent = `Rückwärts: ${nr + 1} von ${R.length}`;
     $("situation").style.display = "none";
     $("beleg").style.display = "";
     belegZeigen(v, true);
-    $("aufgabe").textContent = "Teil 2: Der Beleg ist verdeckt. Sieh dir an, was in den Konten passiert.";
+    $("aufgabe").textContent = "Teil 2: Der Beleg ist versteckt. Schau dir das Kino an.";
     knoepfe(`<button class="haupt" onclick="rueckKino()">▶ Kino abspielen</button>`);
   }
 }
@@ -287,15 +286,15 @@ function waehle(k){
 function pruefeKonten(){
   const v = V[nr];
   if (!(gewaehlt.includes(v.s) && gewaehlt.includes(v.h))) {
-    rueck("Lies den Geschäftsvorfall noch einmal. Überlege: Wovon hat Brettwerk danach mehr oder weniger, zum Beispiel Geld, Fahrzeuge oder Schulden?");
+    rueck("Lies noch einmal genau. Was hat Brettwerk danach mehr oder weniger? Zum Beispiel Geld, Fahrzeuge oder Schulden.");
     fehlerK = true; sperre = true;
     setTimeout(() => { aufraeumen(); sperre = false; }, 1300);
     return;
   }
   if (!fehlerK) punkte++;
-  rueck("Richtig, diese zwei Konten ändern sich.", true);
+  rueck("Richtig!", true);
   gewaehlt.forEach(k => { const el = $("tk_" + k); el.classList.add("richtig"); el.querySelector(".pfeile").style.display = "flex"; });
-  $("aufgabe").textContent = "Nimmt der Bestand zu oder ab? Tippe bei beiden Konten.";
+  $("aufgabe").textContent = "Wird es mehr oder weniger? Tippe bei beiden Konten.";
 }
 
 function richtig(v, k){
@@ -307,7 +306,7 @@ function setzeRichtung(k, r, el){
   if (modus !== "vor" || sperre || richtung[k]) return;
   const v = V[nr];
   if (richtig(v, k) !== r) {
-    rueck(`${k} ist ein ${K[k].t === "A" ? "Aktivkonto" : "Passivkonto"}. Überlege noch einmal: Hat Brettwerk danach ${FRAGE[k]}?`);
+    rueck(`${k} ist ein ${K[k].t === "A" ? "Aktivkonto" : "Passivkonto"}. Hat Brettwerk danach ${FRAGE[k]}?`);
     fehlerR = true;
     return;
   }
@@ -315,11 +314,11 @@ function setzeRichtung(k, r, el){
   el.querySelectorAll(".pfeile button").forEach(b => b.classList.toggle("an", b.dataset.r === r));
   if (Object.keys(richtung).length < 2) { rueck("Richtig. Jetzt das zweite Konto.", true); return; }
   if (!fehlerR) punkte++;
-  rueck("Stimmt. Jetzt läuft das Kino.", true);
-  $("aufgabe").textContent = "Schau zu, was in den Konten passiert.";
+  rueck("Richtig! Jetzt kommt das Kino.", true);
+  $("aufgabe").textContent = "Schau zu.";
   knoepfe("");
   kino(v).then(() => {
-    $("aufgabe").textContent = "So sieht der Buchungssatz aus.";
+    $("aufgabe").textContent = "Das ist der Buchungssatz.";
     knoepfe(NOCHMAL + (nr < V.length - 1 ? `<button class="haupt" onclick="weiter()">Nächster Geschäftsvorfall →</button>`
                               : `<button class="haupt" onclick="teil2()">Weiter zu Teil 2 →</button>`));
   });
@@ -407,7 +406,7 @@ async function rueckKino(){
   if (sperre) return;
   knoepfe(""); const v = R[nr];
   await kino(v);
-  $("aufgabe").textContent = "Formuliere den Geschäftsvorfall in einem Satz.";
+  $("aufgabe").textContent = "Schreibe in einem Satz, was passiert ist.";
   knoepfe(`<textarea id="antwort" placeholder="Brettwerk …"></textarea><br>${NOCHMAL}<button class="haupt" onclick="vergleiche()">Mit dem Beleg vergleichen</button>`);
 }
 
