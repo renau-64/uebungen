@@ -294,7 +294,7 @@ function pruefeKonten(){
   if (!fehlerK) punkte++;
   rueck("Richtig!", true);
   gewaehlt.forEach(k => { const el = $("tk_" + k); el.classList.add("richtig"); el.querySelector(".pfeile").style.display = "flex"; });
-  $("aufgabe").textContent = "Wird es mehr oder weniger? Tippe bei beiden Konten.";
+  $("aufgabe").textContent = "Tippe bei beiden Konten an, ob sie mehr oder weniger werden.";
 }
 
 function richtig(v, k){
