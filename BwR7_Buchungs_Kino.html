@@ -315,7 +315,7 @@ function setzeRichtung(k, r, el){
   if (Object.keys(richtung).length < 2) { rueck("Richtig. Jetzt das zweite Konto.", true); return; }
   if (!fehlerR) punkte++;
   rueck("Richtig! Jetzt kommt das Kino.", true);
-  $("aufgabe").textContent = "Schau zu, was in den Konten passiert.";
+  $("aufgabe").textContent = "Betrachte die Veränderungen in den Konten.";
   knoepfe("");
   kino(v).then(() => {
     $("aufgabe").textContent = "Das ist der Buchungssatz.";
