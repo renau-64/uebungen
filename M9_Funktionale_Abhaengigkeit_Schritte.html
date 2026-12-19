@@ -1,0 +1,189 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Funktionale Abhängigkeit: Schritt für Schritt</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap"><style>
+*{box-sizing:border-box}
+:root{--blau:#2E75B6;--lila:#7030A0;--gruen:#1E8449;--orange:#D35400;--rot:#C00000;--rand:#222}
+body{margin:0;font-family:"Comic Sans MS","Comic Neue","Chalkboard SE",Chalkboard,sans-serif;background:#F4F7FB;color:#222;font-size:19px;line-height:1.45}
+.wrap{max-width:1150px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:24px;margin:4px 0 12px;padding:8px 16px;background:#F2F2F2;border:2px solid var(--rand);border-radius:14px;display:inline-block}
+.box{background:#fff;border:2px solid var(--rand);border-radius:14px;padding:12px 16px;margin:12px 0}
+.aufg{border-width:2.5px}
+.vec,.fr{display:inline-flex;vertical-align:middle;margin:0 3px;flex-direction:column;text-align:center}
+.vec{border-left:2px solid #222;border-right:2px solid #222;border-radius:12px;padding:0 8px;line-height:1.25}
+.fr{font-size:.85em;line-height:1.15}.fr>span:first-child{border-bottom:2px solid #222;padding:0 3px}
+.det{display:inline-grid;vertical-align:middle;grid-template-columns:auto auto;gap:0 14px;margin:0 3px;padding:0 10px;line-height:1.3;position:relative;text-align:center}
+.det::before,.det::after{content:"";position:absolute;top:0;bottom:1.35em;border-left:2px solid #222}
+.det::before{left:0}.det::after{right:0}
+.det .spk{font-size:.85em;line-height:1.2;padding-top:.25em}
+.pf{display:inline-block;position:relative;padding-top:.32em;line-height:1}
+.pf::before{content:"";position:absolute;left:0;right:3px;top:.1em;border-top:2px solid currentColor}
+.pf::after{content:"";position:absolute;right:0;top:-.07em;width:.28em;height:.28em;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.o{color:var(--orange);font-weight:bold}.b1{color:var(--blau);font-weight:bold}.b2{color:var(--lila);font-weight:bold}.g{color:var(--gruen);font-weight:bold}
+.ergebnis{display:inline-block;border:2.5px solid var(--rot);border-radius:10px;padding:0 10px}
+
+.buehne{display:flex;flex-direction:column;gap:12px}
+.tafel{display:grid;grid-template-columns:1fr;gap:10px 22px;align-items:start}
+@media (min-width:860px){.tafel{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}.bild{position:sticky;top:12px}.rechnung{margin-top:0}
+.erkl{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 22px}.erkl .punkte{margin:0}.erkl .btns{margin:0}.erkl .mitdenk{grid-column:1/-1;margin:0}}
+.tafel{background:#fff;border:2px solid var(--rand);border-radius:14px;padding:12px 16px}
+svg.ks{width:100%;max-width:470px;height:auto;display:block;margin:0 auto}
+.regler{display:none;margin:6px auto 0;max-width:470px}
+.regler input{width:100%;height:36px}
+.rechnung{margin-top:8px;font-size:21px;line-height:2.1}
+.z{display:none;margin:2px 0}
+.z.da{display:block}
+.z.alt{opacity:.38}
+.abstand{margin-top:16px}
+.vgruppe{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.zettel.da{display:inline-block}
+.zettel{background:#FFF59D;border:1px solid #E0C200;box-shadow:2px 3px 6px rgba(0,0,0,.18);padding:6px 12px;font-size:16px;line-height:1.35;transform:rotate(-3deg);border-radius:2px}
+.z.neu{animation:rein .6s both;animation-delay:var(--d,0s)}
+.z.neu .flieg{display:inline-block;animation:flieg 1.1s both;animation-delay:.4s}
+@keyframes rein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes flieg{from{opacity:0;transform:translateY(-46px) scale(1.25)}to{opacity:1;transform:none}}
+.zeichne{stroke-dasharray:1;stroke-dashoffset:1;animation:zieh .9s forwards}
+@keyframes zieh{to{stroke-dashoffset:0}}
+.fl{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:240;stroke-dashoffset:0}
+.los .fl{stroke-dashoffset:240;animation:zieh 1s forwards}
+.los .fl.b{animation-delay:1.1s}.los .fl.c{animation-delay:2.1s}
+
+.erkl{background:#fff;border:2px solid var(--rand);border-radius:14px;padding:12px 16px}
+.punkte{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.punkte button{font-family:inherit;font-size:17px;width:40px;height:40px;border-radius:50%;border:2px solid #1F4E79;background:#fff;color:#1F4E79;cursor:pointer}
+.punkte button.ok{background:#DEEBF7}
+.punkte button.akt{background:#1F4E79;color:#fff}
+.schritt h2{font-size:21px;margin:0 0 6px;line-height:1.3}
+.schritt p{margin:0;color:#333}
+.btns{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px}
+.btn{font-family:inherit;font-size:18px;padding:9px 16px;border-radius:12px;border:2px solid #222;background:#fff;cursor:pointer;min-height:44px;color:#222}
+.btn.main{background:#222;color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.mitdenk{margin-top:10px;font-size:16px;color:#777;font-style:italic;min-height:1.4em}
+@media (max-width:859px){.erkl{order:2;z-index:5}.z{scroll-margin-bottom:230px;white-space:nowrap}.zettel{white-space:normal}.rechnung{font-size:16px}.tafel{padding:10px}.btn{font-size:16px;padding:7px 11px}.mitdenk{font-size:14px;margin-top:6px}.erkl{position:sticky;bottom:0;box-shadow:0 -4px 14px rgba(0,0,0,.12);padding:10px 12px}.schritt h2{font-size:19px}.schritt p{font-size:17px}.punkte button{width:36px;height:36px}.punkte{margin-bottom:6px}}
+
+.ende{display:none}
+.merke{border-color:var(--rot)}.merke h2,.fehler h2{margin:0 0 6px;font-size:20px}
+.fehler{background:#FFF8E1;border-color:#BF9000}
+ul{margin:4px 0;padding-left:24px}
+.sofort .z.neu,.sofort .z.neu .flieg{animation:none}
+</style></head><body><div class="wrap">
+<h1>Funktionale Abhängigkeit: Schritt für Schritt</h1>
+<div class="box aufg"><b>Aufgabe:</b> Die Punkte C<sub>n</sub> (x | y) liegen auf der Geraden g: y = <span class="o">0,5x + 4</span>. Mit A (1 | 1) und B (7 | 3) bilden sie Dreiecke ABC<sub>n</sub>. Berechne den Flächeninhalt A(x) der Dreiecke ABC<sub>n</sub> in Abhängigkeit von x.</div>
+
+<div class="buehne" id="buehne">
+<div class="erkl" id="erkl">
+<div class="punkte" id="punkte"></div>
+<div class="schritt" id="schritt"></div>
+<div class="btns"><button class="btn" id="zur">◀ Zurück</button><button class="btn main" id="wei">Weiter ▶</button><button class="btn" id="alles">Alles zeigen</button></div>
+<div class="mitdenk" id="mitdenk"></div>
+</div>
+<div class="tafel"><div class="bild">
+<svg class="ks" id="ks" viewBox="0 0 488 360" xmlns="http://www.w3.org/2000/svg" font-family="Comic Sans MS, Comic Neue, Chalkboard SE, sans-serif">
+<defs>
+<marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#2E75B6"/></marker>
+<marker id="ml" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#7030A0"/></marker>
+<marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1E8449"/></marker>
+</defs>
+<g id="gitter"></g>
+<line x1="24" y1="252" x2="472" y2="28" stroke="#222" stroke-width="2.5"/><text x="427" y="38" font-size="16" font-style="italic">g</text>
+<polygon id="dreieck" fill="#BDD7EE" fill-opacity=".6" stroke="#1F4E79" stroke-width="2"/>
+<line id="pAB" pathLength="1" stroke="#2E75B6" stroke-width="3.5" marker-end="url(#mb)"/>
+<line id="pAC" pathLength="1" stroke="#7030A0" stroke-width="3.5" marker-end="url(#ml)"/>
+<path id="bogen" pathLength="1" fill="none" stroke="#1E8449" stroke-width="3" marker-end="url(#mg)"/>
+<g><path d="M211,263L221,273M211,273L221,263" stroke="#222" stroke-width="2.5"/><text x="194" y="262" font-size="16" font-weight="bold">A</text></g>
+<g><path d="M403,199L413,209M403,209L413,199" stroke="#222" stroke-width="2.5"/><text x="414" y="224" font-size="16" font-weight="bold">B</text></g>
+<g id="pc"><path d="M-5,-5L5,5M-5,5L5,-5" stroke="#222" stroke-width="2.5"/><text x="-26" y="-6" font-size="16" font-weight="bold">C<tspan font-size="11" dy="4">n</tspan></text></g>
+</svg>
+<label class="regler" id="regler">Ziehe den Regler: C<sub>n</sub> wandert auf g.<input type="range" id="xr" min="-4" max="8" step="1" value="2"></label></div>
+<div class="rechnung" id="rechnung">
+<div class="z" data-s="1" data-weg="5">C<sub>n</sub> (x | <span class="o flieg">0,5x + 4</span>)</div>
+<div class="vgruppe"><div>
+<div class="z" data-s="2" data-weg="5" style="--d:.8s"><span class="pf b1">AB</span> = <span class="vec"><span>7 − 1</span><span>3 − 1</span></span> = <span class="vec"><span>6</span><span>2</span></span></div>
+<div class="z" data-s="2" data-weg="5" style="--d:1.8s"><span class="pf b2">AC<sub>n</sub></span> = <span class="vec"><span>x − 1</span><span><span class="o">0,5x + 4</span> − 1</span></span> = <span class="vec"><span>x − 1</span><span>0,5x + 3</span></span></div>
+</div><div class="z zettel" data-s="2" data-weg="5" style="--d:.3s">Erinnere dich:<br><b>Spitze minus Fuß</b></div></div>
+<div class="z abstand" data-s="3" data-bis="3" style="--d:1s">A(x) = <span class="fr"><span>1</span><span>2</span></span> · <span class="det"><span>6</span><span>x − 1</span><span>2</span><span>0,5x + 3</span><span class="spk"><span class="pf b1">AB</span></span><span class="spk"><span class="pf b2">AC<sub>n</sub></span></span></span> FE</div>
+<div class="z abstand" data-s="4" data-weg="5" data-sofort="1" id="fischzeile"><svg viewBox="0 0 380 116" width="380" style="max-width:100%;height:auto;display:block;margin:4px 0" xmlns="http://www.w3.org/2000/svg" font-family="Comic Sans MS, Comic Neue, Chalkboard SE, sans-serif" font-size="22"><text x="4" y="66">A(x) =</text><text x="92" y="54" text-anchor="middle">1</text><line x1="84" y1="61" x2="100" y2="61" stroke="#222" stroke-width="2"/><text x="92" y="82" text-anchor="middle">2</text><text x="114" y="66" text-anchor="middle">·</text><line x1="130" y1="22" x2="130" y2="106" stroke="#222" stroke-width="2"/><line x1="330" y1="22" x2="330" y2="106" stroke="#222" stroke-width="2"/><text x="152" y="50" text-anchor="middle" fill="#1E8449" font-weight="bold">6</text><text x="152" y="94" text-anchor="middle" fill="#D35400" font-weight="bold">2</text><text x="268" y="50" text-anchor="middle" fill="#D35400" font-weight="bold">x − 1</text><text x="268" y="94" text-anchor="middle" fill="#1E8449" font-weight="bold">0,5x + 3</text><text x="342" y="66">FE</text><path class="fl" d="M166,32 L210,100" stroke="#1E8449"/><path class="fl b" d="M166,100 L210,32" stroke="#D35400"/><path class="fl c" d="M210,32 L210,100" stroke="#D35400"/></svg></div>
+<div class="z" data-s="4" data-weg="5" style="--d:3.2s"><svg viewBox="0 0 480 116" width="480" style="max-width:100%;height:auto;display:block;margin:4px 0" xmlns="http://www.w3.org/2000/svg" font-family="Comic Sans MS, Comic Neue, Chalkboard SE, sans-serif" font-size="22"><defs><marker id="m1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#7030A0"/></marker><marker id="m2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#D35400"/></marker><marker id="m3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#C00000"/></marker><marker id="m4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#138D90"/></marker></defs><text x="4" y="92">A(x) =</text><text x="92" y="80" text-anchor="middle">1</text><line x1="84" y1="87" x2="100" y2="87" stroke="#222" stroke-width="2"/><text x="92" y="108" text-anchor="middle">2</text><text x="114" y="92" text-anchor="middle">·</text><text x="128" y="92" text-anchor="middle">(</text><text x="146" y="92" text-anchor="middle" font-weight="bold">6</text><text x="163" y="92" text-anchor="middle">·</text><text x="177" y="92" text-anchor="middle">(</text><text x="205" y="92" text-anchor="middle" fill="#7030A0" font-weight="bold">0,5x</text><text x="247" y="92" text-anchor="middle">+</text><text x="266" y="92" text-anchor="middle" fill="#D35400" font-weight="bold">3</text><text x="281" y="92" text-anchor="middle">)</text><text x="308" y="92" text-anchor="middle" font-weight="bold">− 2</text><text x="334" y="92" text-anchor="middle">·</text><text x="348" y="92" text-anchor="middle">(</text><text x="364" y="92" text-anchor="middle" fill="#C00000" font-weight="bold">x</text><text x="384" y="92" text-anchor="middle">−</text><text x="404" y="92" text-anchor="middle" fill="#138D90" font-weight="bold">1</text><text x="422" y="92" text-anchor="middle">)</text><text x="432" y="92" text-anchor="middle">)</text><text x="442" y="92">FE</text><path d="M148,70 Q175.5,44 200,69" fill="none" stroke="#7030A0" stroke-width="2.5" marker-end="url(#m1)"/><path d="M150,70 Q208,20 263,69" fill="none" stroke="#D35400" stroke-width="2.5" marker-end="url(#m2)"/><path d="M312,70 Q338,44 361,69" fill="none" stroke="#C00000" stroke-width="2.5" marker-end="url(#m3)"/><path d="M314,70 Q359,20 401,69" fill="none" stroke="#138D90" stroke-width="2.5" marker-end="url(#m4)"/></svg></div>
+<div class="z" data-s="4" data-weg="5" style="--d:4.6s">A(x) = <span class="fr"><span>1</span><span>2</span></span> · (<span style="color:#7030A0;font-weight:bold">3x</span> <span class="o">+ 18</span> <span style="color:#C00000;font-weight:bold">− 2x</span> <span style="color:#138D90;font-weight:bold">+ 2</span>) FE</div>
+<div class="z" data-s="4" data-weg="5" style="--d:5.8s">A(x) = <span class="fr"><span>1</span><span>2</span></span> · (x + 20) FE</div>
+<div class="z" data-s="4" style="--d:7s"><span class="ergebnis">A(x) = (0,5x + 10) FE</span></div>
+<div class="z" data-s="5" style="--d:.3s">Zum Beispiel: A(2) = (0,5 · 2 + 10) FE = 11 FE</div>
+<div class="z" data-s="5" style="--d:.9s" id="live"></div>
+</div>
+</div>
+
+
+</div>
+
+<div class="ende" id="ende">
+<div class="box merke"><h2><span style="color:#C00000">!</span> Merke</h2><ul><li>Zu jedem x gehört genau ein Flächeninhalt A(x). Der Flächeninhalt hängt von x ab: eine funktionale Abhängigkeit.</li><li>Mit einer Rechnung (dem Term A(x)) erhält man den Flächeninhalt aller Dreiecke ABC<sub>n</sub>.</li></ul></div>
+<div class="box fehler"><h2>⚠ Typische Fehler</h2><ul><li>Minus vor der Klammer: −2 · (x − 1) = −2x + 2, nicht −2x − 2.</li><li>Falsche Reihenfolge in der Determinante: Mach eine Skizze. Links steht der Vektor, von dem aus man gegen den Uhrzeigersinn dreht.</li><li>Einheit vergessen: A(x) = (0,5x + 10) FE.</li></ul></div>
+</div>
+</div>
+<script>
+const $=s=>document.getElementById(s);
+const U=32,f=X=>(X+5)*U+24,h=Y=>(9-Y)*U+12,zs=n=>String(Math.round(n*100)/100).replace('.',',').replace('-','−');
+const SCHRITTE=[
+ {t:'Die Aufgabe',p:'C<sub>n</sub> wandert auf g. Jedes Dreieck ABC<sub>n</sub> hat einen anderen Flächeninhalt. Gesucht ist ein Term A(x) für alle Dreiecke.'},
+ {t:'1. Ich gebe die Koordinaten von C<sub>n</sub> an.',p:'C<sub>n</sub> liegt auf g. Statt y schreibe ich <span class="o">0,5x + 4</span>.',f:'Gib die Koordinaten von C<sub>n</sub> an.'},
+ {t:'2. Ich bilde die Vektoren.',p:'Beide Vektoren starten in A.',f:'Nenne die beiden Vektoren, die du brauchst.'},
+ {t:'3. Ich setze in die Determinante ein.',p:'Von <span class="pf b1">AB</span> zu <span class="pf b2">AC<sub>n</sub></span> dreht man gegen den Uhrzeigersinn. Davor ½, da Dreieck.',f:'Entscheide, welcher Vektor in die linke Spalte kommt.'},
+ {t:'4. Ich wende die Fischregel an und vereinfache.',p:'Achtung beim Minus vor der Klammer: −2 · (−1) = +2.',f:'Rechne die Determinante mit der Fischregel aus.'},
+ {t:'5. Ich setze für x eine Zahl ein.',p:'Zu jedem x gehört genau ein Flächeninhalt. Probiere es mit dem Regler aus.',f:'Berechne den Flächeninhalt für x = 2.'}
+];
+const MAX=SCHRITTE.length-1;
+let s=0,x=2,lauf=null;
+
+// Gitter und Achsen
+(function(){let g='';for(let i=0;i<=14;i++){const X=24+i*U;g+=`<line x1="${X}" y1="12" x2="${X}" y2="332" stroke="#ddd"/>`;}
+for(let j=0;j<=10;j++){const Y=12+j*U;g+=`<line x1="24" y1="${Y}" x2="472" y2="${Y}" stroke="#ddd"/>`;}
+g+=`<line x1="24" y1="300" x2="480" y2="300" stroke="#222" stroke-width="2"/><line x1="184" y1="332" x2="184" y2="4" stroke="#222" stroke-width="2"/><text x="476" y="318" font-size="15">x</text><text x="190" y="12" font-size="15">y</text><text x="170" y="316" font-size="14">0</text>`;
+[-4,-2,2,4,6,8].forEach(v=>g+=`<text x="${f(v)}" y="316" font-size="12" text-anchor="middle">${zs(v)}</text>`);
+[2,4,6,8].forEach(v=>g+=`<text x="178" y="${h(v)+4}" font-size="12" text-anchor="end">${v}</text>`);
+$('gitter').innerHTML=g;})();
+
+function zeichneBild(){
+ const ax=f(1),ay=h(1),bx=f(7),by=h(3),cx=f(x),cy=h(x/2+4);
+ $('dreieck').setAttribute('points',`${ax},${ay} ${bx},${by} ${cx},${cy}`);
+ $('pc').setAttribute('transform',`translate(${cx},${cy})`);
+ const L=(id,x2,y2)=>{const e=$(id);e.setAttribute('x1',ax);e.setAttribute('y1',ay);e.setAttribute('x2',x2);e.setAttribute('y2',y2);};
+ L('pAB',bx,by);L('pAC',cx,cy);
+ const r=48,a1=Math.atan2(by-ay,bx-ax),a2=Math.atan2(cy-ay,cx-ax);
+ $('bogen').setAttribute('d',`M${ax+r*Math.cos(a1)},${ay+r*Math.sin(a1)} A${r},${r} 0 0 0 ${ax+r*Math.cos(a2)},${ay+r*Math.sin(a2)}`);
+ $('live').innerHTML=`Mit dem Regler: x = ${zs(x)} &nbsp;⇒&nbsp; C<sub>n</sub> (${zs(x)} | ${zs(x/2+4)})<br>A(${zs(x)}) = (0,5 · ${x<0?'('+zs(x)+')':zs(x)} + 10) FE = <b>${zs(x/2+10)} FE</b>`;
+}
+function neuStarten(e,k){e.classList.remove(k);void e.getBoundingClientRect();e.classList.add(k);}
+function svgTeil(id,ab,sofort){const e=$(id);e.style.display=s>=ab?'':'none';e.classList.remove('zeichne');if(s===ab&&!sofort)neuStarten(e,'zeichne');}
+
+function zeige(n,sofort){
+ s=n;
+ $('buehne').classList.toggle('sofort',!!sofort);
+ let letzte=null;
+ document.querySelectorAll('.z').forEach(z=>{
+  const ab=+z.dataset.s,bis=z.dataset.bis?+z.dataset.bis:99,weg=z.dataset.weg&&!sofort?+z.dataset.weg:99,da=s>=ab&&s<=bis&&s<weg;
+  z.classList.toggle('da',da);z.classList.remove('neu');
+  z.classList.toggle('alt',!sofort&&ab<s&&!(s===MAX&&ab===4));
+  if(da&&s===ab&&!sofort&&!z.dataset.sofort)neuStarten(z,'neu');
+  if(da)letzte=z;
+ });
+ const fz=$('fischzeile');fz.classList.remove('los');if(s===4&&!sofort)neuStarten(fz,'los');
+ svgTeil('pAB',2,sofort);svgTeil('pAC',2,sofort);svgTeil('bogen',3,sofort);
+ $('regler').style.display=s>=5?'block':'none';
+ $('ende').style.display=s>=MAX?'block':'none';
+ // Erklärung
+ const S=SCHRITTE[s];$('schritt').innerHTML=`<h2>${S.t}</h2><p>${S.p}</p>`;
+ const N=SCHRITTE[s+1];$('mitdenk').innerHTML=N&&N.f?'Überleg kurz, bevor du weiterklickst: '+N.f:'';
+ $('zur').disabled=s===0;$('wei').disabled=s===MAX;
+ document.querySelectorAll('#punkte button').forEach((b,i)=>{b.className=i===s?'akt':(i<s?'ok':'');});
+ // Cₙ wandert nur am Anfang
+ if(lauf){cancelAnimationFrame(lauf);lauf=null;}
+ if(s===0){const t0=performance.now();const tick=t=>{const ph=((t-t0)/7000)%1;x=Math.round((2+6*Math.sin(ph*2*Math.PI))*10)/10;zeichneBild();lauf=requestAnimationFrame(tick);};lauf=requestAnimationFrame(tick);}
+ else{x=s>=5?+$('xr').value:2;zeichneBild();}
+ if(letzte&&s>0&&!sofort)setTimeout(()=>letzte.scrollIntoView({block:'nearest',behavior:'smooth'}),900);
+}
+SCHRITTE.forEach((S,i)=>{const b=document.createElement('button');b.textContent=i===0?'▶':i;b.title=i===0?'Aufgabe':'Schritt '+i;b.onclick=()=>zeige(i);$('punkte').append(b);});
+$('wei').onclick=()=>{if(s<MAX)zeige(s+1);};
+$('zur').onclick=()=>{if(s>0)zeige(s-1);};
+$('alles').onclick=()=>zeige(MAX,true);
+$('xr').oninput=e=>{x=+e.target.value;zeichneBild();};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')$('wei').click();if(e.key==='ArrowLeft')$('zur').click();});
+zeige(0);
+</script></body></html>
