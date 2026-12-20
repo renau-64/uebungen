@@ -1,0 +1,166 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gleichungen mit der Wippe</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Comic Sans MS","Comic Neue","Chalkboard SE",Chalkboard,sans-serif;background:#F4F7FB;color:#222;font-size:19px;line-height:1.4}
+.wrap{max-width:1150px;margin:0 auto;padding:12px 14px 40px}
+h1{font-size:23px;margin:4px 0 8px}
+button,input{font-family:inherit;color:#222}
+.reiter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.btn{font-size:19px;padding:8px 16px;border-radius:12px;border:2px solid #222;background:#fff;cursor:pointer;min-height:46px}
+.btn.main{background:#1F4E79;border-color:#1F4E79;color:#fff}.btn.sel{background:#EAF2FB;border-color:#2E75B6;box-shadow:0 0 0 3px #9DC3E6}
+.btn.fertig::after{content:" ✔";color:#1E8449}
+.flaeche{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:860px){.flaeche{grid-template-columns:1.1fr 1fr;align-items:start}}
+.box{background:#fff;border:2px solid #222;border-radius:14px;padding:10px 14px}
+svg{width:100%;height:auto;display:block;max-height:46vh}
+#balken{transition:transform .7s cubic-bezier(.4,1.5,.5,1);transform-origin:320px 232px;transform-box:view-box}
+.weg{animation:weg .9s forwards}@keyframes weg{40%{opacity:1;transform:translateY(-14px)}to{opacity:0;transform:translateY(-70px)}}
+.zeile{display:grid;grid-template-columns:minmax(0,1.35fr) 1.3em minmax(0,1fr) 5.2em;align-items:center;font-size:22px;min-height:44px}
+.zeile>:first-child{text-align:right}.zeile>:nth-child(2){text-align:center}
+.um{color:#C0500C;font-weight:bold;border-left:3px solid #C0500C;padding-left:8px;white-space:nowrap;justify-self:start}
+.zeile.ende{font-weight:bold;color:#1E8449}
+.zeile input{width:100%;font-size:21px;padding:5px 6px;border:2px solid #2E75B6;border-radius:9px;background:#EEF5FC;text-align:center;min-width:0}
+.zeile input:focus{outline:3px solid #9DC3E6}.zeile input.bad{border-color:#C00000;background:#FBE4E4}
+.auftrag{font-weight:bold;color:#1F4E79;margin:10px 0 6px;border-top:2px dashed #BBB;padding-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.fb{margin:10px 0 0;padding:7px 12px;border-radius:10px;border:2px solid}.fb:empty{display:none}
+.fb.gut{border-color:#1E8449;background:#F0FAF3}.fb.fast{border-color:#D9A400;background:#FFF6DA}.fb.falsch{border-color:#C00000;background:#FDEEEE}
+.tast{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0;max-width:420px}
+.tast button{font-size:20px;min-height:44px;border:2px solid #888;border-radius:10px;background:#fff;cursor:pointer;padding:0}
+</style></head><body><div class="wrap"><h1>Gleichungen mit der Wippe</h1><div id="app"></div></div><script>
+const AUFG=[
+ {g:['2x + 3','11'],x:4,weg:[['2x + 3','11','− 3'],['2x','8',': 2'],['x','4','']]},
+ {g:['5x + 2','2x + 8'],x:2,weg:[['5x + 2','2x + 8','− 2x'],['3x + 2','8','− 2'],['3x','6',': 3'],['x','2','']]},
+ {g:['4 · (x − 1)','2x + 6'],x:5,tipp:'Multipliziere die 4 mit jedem Summanden in der Klammer, also mit x und mit −1.',
+  weg:[['4 · (x − 1)','2x + 6','T'],['4x − 4','2x + 6','− 2x'],['2x − 4','6','+ 4'],['2x','10',': 2'],['x','5','']]},
+ {g:['9 − (x − 5)','2x + 2'],x:4,tipp:'Minus vor der Klammer: Drehe alle Vorzeichen in der Klammer um. Aus −5 wird +5.',
+  weg:[['9 − (x − 5)','2x + 2','T'],['9 − x + 5','2x + 2','T'],['14 − x','2x + 2','+ x'],['14','3x + 2','− 2'],['12','3x',': 3'],['4','x','']]}];
+const $=s=>document.querySelector(s), gl=(p,q)=>Math.abs(p-q)<1e-9;
+const zahl=n=>String(Math.round(n*1000)/1000).replace('.',',').replace('-','−');
+/* Term lesen: liefert [a,b] für a·x+b oder null */
+function lies(t){
+ const s=t.replace(/\s/g,'').replace(/[−–]/g,'-').replace(/[·*×]/g,'*').replace(/[:÷]/g,'/').replace(/,/g,'.').toLowerCase();let i=0;
+ function summe(){let r=prod();while(s[i]=='+'||s[i]=='-'){const o=s[i++],p=prod();r=o=='+'?[r[0]+p[0],r[1]+p[1]]:[r[0]-p[0],r[1]-p[1]];}return r;}
+ function prod(){let v=1;if(s[i]=='-'){v=-1;i++;}else if(s[i]=='+')i++;let r=fak();
+  while(i<s.length&&(s[i]=='*'||s[i]=='/'||/[x(\d]/.test(s[i]))){let o='*';if(s[i]=='*'||s[i]=='/')o=s[i++];const p=fak();
+   if(o=='/'){if(p[0]||!p[1])throw 0;r=[r[0]/p[1],r[1]/p[1]];}else{if(r[0]&&p[0])throw 0;r=[r[0]*p[1]+r[1]*p[0],r[1]*p[1]];}}
+  return [v*r[0],v*r[1]];}
+ function fak(){if(s[i]=='('){i++;const r=summe();if(s[i++]!=')')throw 0;return r;}if(s[i]=='x'){i++;return [1,0];}
+  const m=/^\d+(\.\d+)?/.exec(s.slice(i));if(!m)throw 0;i+=m[0].length;return [0,+m[0]];}
+ try{if(!s)return null;const r=summe();return i==s.length&&isFinite(r[0])&&isFinite(r[1])?r:null;}catch(e){return null;}
+}
+function schoen(t){t=t.replace(/\s/g,'').replace(/[-–]/g,'−').replace(/\*/g,'·').replace(/X/g,'x').replace(/(^|[^\d,])1x/g,'$1x');
+ return t.replace(/([+·:])/g,' $1 ').replace(/([x\d)])−/g,'$1 − ').trim();}
+function einfach(t){const s=t.replace(/\s/g,'');if(/[(·:]/.test(s))return false;
+ const g=s.replace(/^−/,'').split(/[+−]/);if(!g.every(k=>/^(\d+(,\d+)?x?|x)$/.test(k)))return false;
+ return g.filter(k=>/x/.test(k)).length<=1&&g.filter(k=>!/x/.test(k)).length<=1&&(g.length==1||!g.some(k=>/^0x?$/.test(k)));}
+const glied=(a,v)=>(a==1&&v?'':zahl(a))+v;
+const opText=(k,v)=>(k<0?'+ ':'− ')+glied(Math.abs(k),v);      // Glied k·v auf beiden Seiten abziehen
+let nr=0,fertig=new Set(),z;
+function start(n){nr=n;z={g:[...AUFG[n].g],zeilen:[],op:null,phase:'wahl',fb:['',''],ein:['',''],kipp:0,schlecht:[0,0]};bau();}
+function offen(){return !einfach(z.g[0])||!einfach(z.g[1]);}
+function wert(){return [lies(z.g[0]),lies(z.g[1])];}
+function rechne(o,p){if(o.k=='T')return p;if(o.k=='d')return [p[0]/o.n,p[1]/o.n];return [p[0]-o.p[0],p[1]-o.p[1]];}
+function anzahl(w){return w.flat().filter(v=>!gl(v,0)).length;}
+function wahl(){
+ const w=wert(),[[a,b],[c,d]]=w,r=[];
+ const ab=(p,t)=>{if((p[0]||p[1])&&!r.some(o=>o.t==t))r.push({k:'s',p,t});};
+ if(offen()){const kl=/\(/.test(z.g.join(''));r.push({k:'T',t:kl?'Klammer auflösen':'Zusammenfassen'});
+  const s=lies(z.g[1]);ab([0,s[1]],opText(s[1],''));ab([s[0],0],opText(s[0],'x'));
+  return r.map(o=>({...o,gut:o.k=='T'}));}
+ const nurX=(!b&&!c)||(!a&&!d);
+ if(nurX){const k=a||c;r.push({k:'d',n:k,t:': '+(k<0?'('+zahl(k)+')':zahl(k))});ab([0,k],opText(k,''));ab([0,-k],opText(-k,''));
+  return r.map(o=>({...o,gut:o.k=='d'})).sort((p,q)=>p.t<q.t?-1:1);}
+ if(b){ab([0,b],opText(b,''));ab([0,-b],opText(-b,''));}if(c){ab([c,0],opText(c,'x'));if(a!=-c)ab([-c,0],opText(-c,'x'));}
+ if(!c&&a)ab([0,a],opText(a,''));if(!b&&d)ab([0,d],opText(d,''));if(!a||a<0)ab(a?[a,0]:[0,d||1],a?opText(a,'x'):opText(d||1,''));
+ return r.map(o=>({...o,gut:(n=>anzahl(n)<anzahl(w)&&!n.some(p=>!anzahl([p])))(w.map(p=>rechne(o,p)))})).sort((p,q)=>p.t<q.t?-1:1);
+}
+/* ---------- Wippe ---------- */
+function klotzbar(p){return p&&p.every(v=>v>=0&&gl(v,Math.round(v)))&&p[0]<=6&&p[1]<=20&&p[0]+p[1]>0;}
+function seite(t,mx,bleibt){
+ const p=lies(t)||[0,0];let s='';
+ if(einfach(t)&&klotzbar(p)){
+  const xs=Math.ceil(p[0]/2),es=Math.ceil(p[1]/4),B=xs*50+es*34+(xs&&es?8:0);let x0=mx-B/2;
+  for(let i=0;i<p[0];i++){const X=x0+Math.floor(i/2)*50,Y=180-(i%2)*48;
+   s+=`<g class="${bleibt&&i>=bleibt[0]?'weg':''}"><rect x="${X}" y="${Y}" width="46" height="46" rx="8" fill="#1F4E79"/><text x="${X+23}" y="${Y+32}" fill="#fff" font-size="27" text-anchor="middle" font-style="italic">x</text></g>`;}
+  x0+=xs*50+(xs&&es?8:0);
+  for(let i=0;i<p[1];i++){const X=x0+Math.floor(i/4)*34,Y=196-(i%4)*32;
+   s+=`<g class="${bleibt&&i>=bleibt[1]?'weg':''}"><rect x="${X}" y="${Y}" width="30" height="30" rx="6" fill="#F4B183" stroke="#C0500C" stroke-width="2"/><text x="${X+15}" y="${Y+22}" font-size="18" text-anchor="middle">1</text></g>`;}
+ }else{const B=Math.min(270,Math.max(90,t.length*15+36));
+  s+=`<rect x="${mx-B/2}" y="158" width="${B}" height="68" rx="12" fill="#EAF2FB" stroke="#1F4E79" stroke-width="3"/><text x="${mx}" y="202" font-size="${t.length>15?21:27}" text-anchor="middle">${t}</text>`;}
+ return s;}
+function wippe(g,bleibt){
+ const o=z.op&&z.op.k!='T'&&z.phase=='rechnen'?z.op.t:'';
+ return `<svg viewBox="0 0 640 345" role="img" aria-label="Wippe"><path d="M320 236 L280 300 L360 300 Z" fill="#DDE6EF" stroke="#222" stroke-width="3"/>
+ <g id="balken" style="transform:rotate(${z.kipp}deg)">${seite(g[0],165,bleibt&&bleibt[0])}${seite(g[1],475,bleibt&&bleibt[1])}<rect x="20" y="227" width="600" height="10" rx="5" fill="#222"/></g>
+ <circle cx="320" cy="262" r="17" fill="#fff" stroke="#222" stroke-width="3"/><text x="320" y="270" font-size="24" text-anchor="middle">${z.kipp?'≠':'='}</text>
+ ${o?[165,475].map(x=>`<text x="${x}" y="335" font-size="27" font-weight="bold" fill="#C0500C" text-anchor="middle">${o}</text>`).join(''):''}</svg>`;}
+function zeichne(g,bleibt){$('#wippe').innerHTML=wippe(g,bleibt);}
+/* ---------- Oberfläche ---------- */
+const zeile=(l,r,u,c='')=>`<div class="zeile ${c}"><span>${l}</span><span>=</span><span>${r}</span>${u?`<span class="um">${u}</span>`:'<span></span>'}</div>`;
+const TASTEN=['7','8','9','x','(',')','4','5','6','+','−',',','1','2','3','0','·','⌫'];
+function bau(){
+ const A=AUFG[nr];let h='<div class="reiter">'+AUFG.map((a,i)=>`<button class="btn ${i==nr?'sel':''} ${fertig.has(i)?'fertig':''}" data-n="${i}">${i+1}</button>`).join('')+'</div>';
+ h+='<div class="flaeche"><div class="box" id="wippe"></div><div class="box"><div>'+z.zeilen.map(q=>zeile(...q)).join('');
+ const opz=z.op&&z.op.k!='T'?z.op.t:'';
+ const ende=z.phase=='probe'||z.phase=='fertig';
+ h+=zeile(z.g[0],z.g[1],opz,ende?'ende':'');
+ if(z.phase=='rechnen')h+='<div class="zeile">'+[0,1].map(i=>z.fest[i]?`<span>${z.ein[i]}</span>`:`<input id="e${i}" inputmode="none" autocomplete="off" aria-label="${i?'rechte':'linke'} Seite" class="${z.schlecht[i]?'bad':''}" value="${z.ein[i]}">`).join('<span>=</span>')+'<span></span></div>';
+ h+='</div>';
+ if(z.phase=='wahl')h+='<div class="auftrag">Wähle den nächsten Schritt.</div><div class="chips">'+wahl().map((o,i)=>`<button class="btn" data-o="${i}">${o.k=='T'?o.t:'| '+o.t}</button>`).join('')+'</div>';
+ if(z.phase=='rechnen')h+=`<div class="auftrag">${z.op.k=='T'?(z.op.t=='Zusammenfassen'?'Fasse zusammen.':'Löse die Klammer auf.'):'Rechne auf beiden Seiten '+z.op.t+'.'}</div>`;
+ if(z.phase=='probe')h+=`<div class="auftrag">Mache die Probe. Setze x = ${zahl(A.x)} in die erste Gleichung ein.</div>`+zeile(A.g[0],A.g[1],'')+`<div class="zeile"><input id="e0" inputmode="none" autocomplete="off" aria-label="Wert links" class="${z.schlecht[0]?'bad':''}" value="${z.ein[0]}"><span>=</span><input id="e1" inputmode="none" autocomplete="off" aria-label="Wert rechts" class="${z.schlecht[1]?'bad':''}" value="${z.ein[1]}"><span></span></div>`;
+ if(z.phase=='rechnen'||z.phase=='probe')h+='<div class="tast">'+TASTEN.map(t=>`<button data-t="${t}">${t}</button>`).join('')+'</div><button class="btn main" id="pruef">Prüfen</button>'+(z.phase=='rechnen'?' <button class="btn" id="zur">Anderer Schritt</button>':'');
+ h+=`<div class="fb ${z.fb[0]}" aria-live="polite">${z.fb[1]}</div>`;
+ if(z.phase=='fertig')h+=`<p style="margin:10px 0"><b>L = {${zahl(A.x)}}</b></p>`+(fertig.size<AUFG.length?'<button class="btn main" id="weiter">Nächste Gleichung</button>':'<b>Alle vier Gleichungen gelöst. Stark!</b>');
+ $('#app').innerHTML=h+'</div></div>';zeichne(z.zeigt||z.g);
+ document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>start(+b.dataset.n));
+ document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>nimm(wahl()[+b.dataset.o]));
+ let akt=$('#e0')||$('#e1');
+ document.querySelectorAll('.zeile input').forEach(i=>{i.onfocus=()=>akt=i;i.oninput=()=>tipp(i);i.onkeydown=e=>{if(e.key=='Enter')pruefe();};});
+ document.querySelectorAll('[data-t]').forEach(b=>{b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{if(!akt)return;
+  const p=akt.selectionStart??akt.value.length,q=akt.selectionEnd??p,v=akt.value,t=b.dataset.t;
+  const n=t=='⌫'?(p==q?Math.max(0,p-1):p):p+1;akt.value=t=='⌫'?v.slice(0,n)+v.slice(q):v.slice(0,p)+t+v.slice(q);
+  akt.focus();akt.setSelectionRange(n,n);tipp(akt);};});
+ if($('#pruef'))$('#pruef').onclick=pruefe;
+ if($('#zur'))$('#zur').onclick=()=>{z.phase='wahl';z.op=null;z.fb=['',''];z.kipp=0;z.zeigt=null;bau();};
+ if($('#weiter'))$('#weiter').onclick=()=>{let n=nr;do n=(n+1)%AUFG.length;while(fertig.has(n));start(n);};
+ if(akt&&z.fokus){const i=z.schlecht[0]||!z.schlecht[1]?($('#e0')||$('#e1')):$('#e1');i.focus();i.setSelectionRange(99,99);}
+}
+function tipp(i){z.ein[+i.id[1]]=i.value;i.classList.remove('bad');z.schlecht[+i.id[1]]=0;if(z.kipp){z.kipp=0;z.zeigt=null;$('#balken').style.transform='rotate(0deg)';setTimeout(()=>{if(!z.kipp&&$('#wippe'))zeichne(z.g);},500);}}
+function nimm(o){
+ if(!o.gut){z.fb=['fast',offen()?`Erlaubt, die Wippe bleibt gerade. ${/\(/.test(z.g.join(''))?'Löse aber zuerst die Klammer auf.':'Fasse aber zuerst zusammen.'}`
+   :`Erlaubt, die Wippe bleibt gerade. „${o.t}“ hilft aber noch nicht weiter. ${anzahl(wert())==2?'Teile so, dass x allein steht.':'Wähle einen Schritt, bei dem ein Glied wegfällt.'}`];return bau();}
+ z.op=o;z.phase='rechnen';z.fokus=1;z.schlecht=[0,0];z.fest=[0,1].map(i=>o.k=='T'&&einfach(z.g[i]));
+ z.ein=[0,1].map(i=>z.fest[i]?z.g[i]:'');z.fb=['',''];bau();}
+function pruefe(){
+ const A=AUFG[nr],e=z.ein.map(lies);
+ if(e.some(v=>!v)){z.fb=['fast','Trage auf beiden Seiten einen Term ein.'];return bau();}
+ const probe=z.phase=='probe',soll=probe?A.g.map(t=>{const p=lies(t);return [0,p[0]*A.x+p[1]];}):wert().map(p=>rechne(z.op,p));
+ z.schlecht=e.map((v,i)=>gl(v[0],soll[i][0])&&gl(v[1],soll[i][1])?0:1);
+ if(z.schlecht[0]||z.schlecht[1]){
+  const u=e.map((v,i)=>(v[0]-soll[i][0])*A.x+v[1]-soll[i][1]),D=u[0]-u[1];
+  z.kipp=0;z.zeigt=probe?null:z.ein.map(schoen);
+  const wo=z.schlecht[0]&&z.schlecht[1]?'Beide Seiten stimmen':`Die ${z.schlecht[0]?'linke':'rechte'} Seite stimmt`;
+  let t;if(probe)t=`Setze für x die Zahl ${zahl(A.x)} ein. ${/\(/.test(A.g.join(''))?'Rechne die Klammer zuerst.':'Punkt vor Strich.'}`;
+  else if(z.op.k=='T')t=z.op.t=='Zusammenfassen'?'Fasse nur Zahlen mit Zahlen und x mit x zusammen. Achte auf das Vorzeichen davor.':A.tipp||'Achte auf die Vorzeichen.';
+  else if(z.op.k=='d')t=`Teile die ganze Seite durch ${zahl(z.op.n)}.`;
+  else t=`Rechne auf beiden Seiten genau ${z.op.t}. ${z.op.p[0]?'Das ändert nur das Glied mit x.':'Das x-Glied bleibt, wie es ist.'}`;
+  const gleich=!probe&&gl(D,0);z.fb=gleich?['fast',`Die Wippe bleibt gerade, aber du hast einen anderen Schritt gerechnet. ${t}`]:['falsch',`${wo} noch nicht. ${t}`];bau();
+  if(!probe&&!gleich)requestAnimationFrame(()=>requestAnimationFrame(()=>{z.kipp=D>0?-9:9;$('#balken').style.transform=`rotate(${z.kipp}deg)`;document.querySelector('#wippe svg circle + text').textContent='≠';}));
+  return;}
+ if(probe){z.phase='fertig';fertig.add(nr);z.fb=['gut',`Links und rechts kommt ${zahl(soll[0][1])} heraus. x = ${zahl(A.x)} stimmt.`];return bau();}
+ const neu=z.ein.map(schoen);
+ if(z.op.k=='T'&&neu.some((t,i)=>!z.fest[i]&&/\(/.test(t))){z.schlecht=neu.map(t=>/\(/.test(t)?1:0);z.fb=['fast','Der Term ist gleich, aber die Klammer ist noch da.'];return bau();}
+ if(z.op.t=='Zusammenfassen'&&neu.some(t=>!einfach(t))){z.fb=['fast','Der Term ist gleich. Fasse noch weiter zusammen.'];return bau();}
+ const alt=z.g,op=z.op;z.zeilen.push([alt[0],alt[1],op.k=='T'?'':op.t]);
+ z.g=neu;z.op=null;z.phase='wahl';z.zeigt=null;z.kipp=0;z.fokus=0;z.ein=['',''];z.fb=['gut','Stimmt! Die Wippe bleibt im Gleichgewicht.'];
+ if((neu[0]=='x'&&!lies(neu[1])[0])||(neu[1]=='x'&&!lies(neu[0])[0])){z.phase='probe';z.fb=['gut','Stimmt! Das x steht allein.'];}
+ bau();
+ if(alt.every(t=>einfach(t)&&klotzbar(lies(t)))&&neu.every(t=>einfach(t)&&klotzbar(lies(t)))){const g=z.g;zeichne(alt,neu.map(lies));setTimeout(()=>{if(z.g===g&&z.phase!='rechnen'&&$('#wippe'))zeichne(g);},900);}
+}
+if(new URLSearchParams(location.search).get('loesung')=='1')
+ $('#app').innerHTML=AUFG.map((a,i)=>`<div class="box" style="margin:10px 0;max-width:620px"><b>Gleichung ${i+1}</b>${a.weg.map(w=>zeile(w[0],w[1],w[2]=='T'?'':w[2])).join('')}<b>L = {${zahl(a.x)}}</b></div>`).join('');
+else start(0);
+</script></body></html>
