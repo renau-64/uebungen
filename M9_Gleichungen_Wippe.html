@@ -8,6 +8,7 @@ h1{font-size:23px;margin:4px 0 8px}
 button,input{font-family:inherit;color:#222}
 .reiter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .btn{font-size:19px;padding:8px 16px;border-radius:12px;border:2px solid #222;background:#fff;cursor:pointer;min-height:46px}
+#zur,#pruef{margin:3px 4px 3px 0}
 .btn.main{background:#1F4E79;border-color:#1F4E79;color:#fff}.btn.sel{background:#EAF2FB;border-color:#2E75B6;box-shadow:0 0 0 3px #9DC3E6}
 .btn.fertig::after{content:" ✔";color:#1E8449}
 .flaeche{display:grid;grid-template-columns:1fr;gap:12px}
@@ -111,7 +112,7 @@ function bau(){
  if(z.phase=='wahl')h+='<div class="auftrag">Wähle den nächsten Schritt.</div><div class="chips">'+wahl().map((o,i)=>`<button class="btn" data-o="${i}">${o.k=='T'?o.t:'| '+o.t}</button>`).join('')+'</div>';
  if(z.phase=='rechnen')h+=`<div class="auftrag">${z.op.k=='T'?(z.op.t=='Zusammenfassen'?'Fasse zusammen.':'Löse die Klammer auf.'):'Rechne auf beiden Seiten '+z.op.t+'.'}</div>`;
  if(z.phase=='probe')h+=`<div class="auftrag">Mache die Probe. Setze x = ${zahl(A.x)} in die erste Gleichung ein.</div>`+zeile(A.g[0],A.g[1],'')+`<div class="zeile"><input id="e0" inputmode="none" autocomplete="off" aria-label="Wert links" class="${z.schlecht[0]?'bad':''}" value="${z.ein[0]}"><span>=</span><input id="e1" inputmode="none" autocomplete="off" aria-label="Wert rechts" class="${z.schlecht[1]?'bad':''}" value="${z.ein[1]}"><span></span></div>`;
- if(z.phase=='rechnen'||z.phase=='probe')h+='<div class="tast">'+TASTEN.map(t=>`<button data-t="${t}">${t}</button>`).join('')+'</div><button class="btn main" id="pruef">Prüfen</button>'+(z.phase=='rechnen'?' <button class="btn" id="zur">Anderer Schritt</button>':'');
+ if(z.phase=='rechnen'||z.phase=='probe')h+='<div class="tast">'+TASTEN.map(t=>`<button data-t="${t}">${t}</button>`).join('')+'</div><button class="btn main" id="pruef">Prüfen</button>'+(z.phase=='rechnen'?' <button class="btn" id="zur">Doch eine andere Umformung</button>':'');
  h+=`<div class="fb ${z.fb[0]}" aria-live="polite">${z.fb[1]}</div>`;
  if(z.phase=='fertig')h+=`<p style="margin:10px 0"><b>L = {${zahl(A.x)}}</b></p>`+(fertig.size<AUFG.length?'<button class="btn main" id="weiter">Nächste Gleichung</button>':'<b>Alle vier Gleichungen gelöst. Stark!</b>');
  $('#app').innerHTML=h+'</div></div>';zeichne(z.zeigt||z.g);
@@ -130,8 +131,8 @@ function bau(){
 }
 function tipp(i){z.ein[+i.id[1]]=i.value;i.classList.remove('bad');z.schlecht[+i.id[1]]=0;if(z.kipp){z.kipp=0;z.zeigt=null;$('#balken').style.transform='rotate(0deg)';setTimeout(()=>{if(!z.kipp&&$('#wippe'))zeichne(z.g);},500);}}
 function nimm(o){
- if(!o.gut){z.fb=['fast',offen()?`Erlaubt, die Wippe bleibt gerade. ${/\(/.test(z.g.join(''))?'Löse aber zuerst die Klammer auf.':'Fasse aber zuerst zusammen.'}`
-   :`Erlaubt, die Wippe bleibt gerade. „${o.t}“ hilft aber noch nicht weiter. ${anzahl(wert())==2?'Teile so, dass x allein steht.':'Wähle einen Schritt, bei dem ein Glied wegfällt.'}`];return bau();}
+ if(!o.gut){z.fb=['fast',offen()?`„${o.t}“ würde funktionieren, hilft uns hier aber nicht weiter. ${/\(/.test(z.g.join(''))?'Löse zuerst die Klammer auf.':'Fasse zuerst zusammen.'}`
+   :`„${o.t}“ würde funktionieren, hilft uns hier aber nicht weiter. ${anzahl(wert())==2?'Teile so, dass x allein steht.':'Wähle eine Umformung, bei der etwas wegfällt.'}`];return bau();}
  z.op=o;z.phase='rechnen';z.fokus=1;z.schlecht=[0,0];z.fest=[0,1].map(i=>o.k=='T'&&einfach(z.g[i]));
  z.ein=[0,1].map(i=>z.fest[i]?z.g[i]:'');z.fb=['',''];bau();}
 function pruefe(){
@@ -147,7 +148,7 @@ function pruefe(){
   else if(z.op.k=='T')t=z.op.t=='Zusammenfassen'?'Fasse nur Zahlen mit Zahlen und x mit x zusammen. Achte auf das Vorzeichen davor.':A.tipp||'Achte auf die Vorzeichen.';
   else if(z.op.k=='d')t=`Teile die ganze Seite durch ${zahl(z.op.n)}.`;
   else t=`Rechne auf beiden Seiten genau ${z.op.t}. ${z.op.p[0]?'Das ändert nur das Glied mit x.':'Das x-Glied bleibt, wie es ist.'}`;
-  const gleich=!probe&&gl(D,0);z.fb=gleich?['fast',`Die Wippe bleibt gerade, aber du hast einen anderen Schritt gerechnet. ${t}`]:['falsch',`${wo} noch nicht. ${t}`];bau();
+  const gleich=!probe&&gl(D,0);z.fb=gleich?['fast',`Die Wippe bleibt gerade, aber du hast eine andere Umformung gerechnet. ${t}`]:['falsch',`${wo} noch nicht. ${t}`];bau();
   if(!probe&&!gleich)requestAnimationFrame(()=>requestAnimationFrame(()=>{z.kipp=D>0?-9:9;$('#balken').style.transform=`rotate(${z.kipp}deg)`;document.querySelector('#wippe svg circle + text').textContent='≠';}));
   return;}
  if(probe){z.phase='fertig';fertig.add(nr);z.fb=['gut',`Links und rechts kommt ${zahl(soll[0][1])} heraus. x = ${zahl(A.x)} stimmt.`];return bau();}
