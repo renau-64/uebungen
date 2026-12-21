@@ -11,7 +11,7 @@
 <style>
 /* VOICE everyday, classroom beamer, a bit of TV-news drama
    IDEA a breaking-news broadcast: globe logo, red bars, ticker, revealed step by step
-   PICTURE a gift box with a tag "Zurück?"; later red/white headline bars
+   PICTURE a photo of a full bakery shelf; later red/white headline bars
    COLOUR white ground, near-black ink, news red, ocean blue; night version dark
    TYPE Comic Sans MS (the teacher's material font), Comic Neue fallback
    LAYOUT one screen per step; laptop: picture left, text right; phone: stacked */
@@ -76,7 +76,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
 .notes h4{margin:0 0 6px}
 .notes ul{margin:0;padding-left:20px}
 .hint{font-size:13px;color:var(--mut)}
-@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.fig{height:280px;min-height:0}.pc,.sides{grid-template-columns:minmax(0,1fr)}.bar{font-size:20px}}
+@media(max-width:760px){.two img{height:240px!important}.two{grid-template-columns:minmax(0,1fr)}.fig{height:280px;min-height:0}.pc,.sides{grid-template-columns:minmax(0,1fr)}.bar{font-size:20px}}
 @media(prefers-reduced-motion:no-preference){
 .step:not([hidden]){animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}}
 .brk i{animation:pulse 1.2s infinite}@keyframes pulse{50%{opacity:.25}}
@@ -102,50 +102,52 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
     </svg>
     <div class="word"><span class="a">WR aktuell</span><span class="b">Nachricht <em>der Woche</em></span></div>
   </div>
-  <div class="live"><span class="brk"><i></i>BREAKING</span><span class="kw">KW 51 · 14. bis 18.12.2026</span></div>
+  <div class="live"><span class="brk"><i></i>BREAKING</span><span class="kw">KW 52 · 21. bis 23.12.2026</span></div>
 </header>
 
 <main class="wrap">
   <section class="step two" data-s="0">
-    <div class="fig" id="fig"></div>
+    <figure style="margin:0">
+      <img src="bilder/2026-KW52.jpg" alt="Volles Brotregal in einem Supermarkt" style="display:block;width:100%;height:min(56vh,520px);object-fit:cover;border-radius:14px">
+      <figcaption class="src">Foto: Andy Li, CC0, Wikimedia Commons</figcaption>
+    </figure>
     <div>
-      <h1>Gleiche Schuhe, gleicher Preis. Einmal darfst du sie zurückgeben, einmal nicht.</h1>
-      <p class="big mut">Wo ist der Unterschied? Euer Tipp?</p>
+      <h1>Nicht verkauft, aber noch gut. In einem Land darf der Supermarkt das nicht vernichten.</h1>
+      <p class="big mut">In welchem Land? Euer Tipp?</p>
     </div>
   </section>
 
   <section class="step two" data-s="1" hidden>
     <div>
-      <p class="land">Online oder im Laden</p>
-      <p class="big mut" style="margin-top:10px">Online gibt es ein Widerrufsrecht, im Laden nur die Kulanz des Händlers.</p>
+      <p class="land">Frankreich</p>
+      <p class="big mut" style="margin-top:10px">Große Supermärkte müssen Hilfsorganisationen eine Spende anbieten.</p>
     </div>
     <div>
       <div class="bars">
-        <div class="bar"><b>+++</b><span>Online: 14 Tage zurück, ohne Grund</span></div>
-        <div class="bar"><b>+++</b><span>Im Laden: kein Recht auf Umtausch</span></div>
-        <div class="bar"><b>+++</b><span>Fast jedes vierte Online-Paket geht zurück</span></div>
-        <div class="bar"><b>+++</b><span>Tipp: Umtausch auf den Bon schreiben lassen</span></div>
+        <div class="bar"><b>+++</b><span>Seit 2016: Essbares nicht vernichten!</span></div>
+        <div class="bar"><b>+++</b><span>Gilt für Märkte über 400 m²</span></div>
+        <div class="bar"><b>+++</b><span>Deutschland: 9,1 Mio. Tonnen Essen im Müll</span></div>
       </div>
-      <p class="src">Quellen: Verbraucherzentralen Niedersachsen und Hamburg; Forschungsgruppe Retourenmanagement, Universität Bamberg (2025)</p>
+      <p class="src">Quellen: deutschland.de (2020), top agrar, Assemblée nationale; Bundesumweltministerium, 9.12.2026 (Zahl für 2024)</p>
     </div>
   </section>
 
   <section class="step" data-s="2" hidden>
-    <p class="claim">Auch im Laden soll man alles <u>14 Tage zurückgeben</u> dürfen.</p>
+    <p class="claim">Jeder große Supermarkt soll gutes Essen <u>spenden müssen</u>.</p>
     <div class="sides" id="s1"></div>
   </section>
 
   <section class="step" data-s="3" hidden>
     <div class="pc">
       <div class="col"><h3>Dafür spricht</h3>
-        <button class="card" data-open="0" data-t="Online darf man es doch auch">aufdecken</button>
-        <button class="card" data-open="0" data-t="Falsche Geschenke landen nicht im Schrank">aufdecken</button>
-        <button class="card" data-open="0" data-t="Viele Läden machen es schon freiwillig">aufdecken</button>
+        <button class="card" data-open="0" data-t="Essen ist zu schade für den Müll">aufdecken</button>
+        <button class="card" data-open="0" data-t="Menschen mit wenig Geld bekommen Lebensmittel">aufdecken</button>
+        <button class="card" data-open="0" data-t="Die Märkte planen vielleicht genauer">aufdecken</button>
       </div>
       <div class="col c"><h3>Dagegen spricht</h3>
-        <button class="card" data-open="0" data-t="Im Laden kannst du alles anprobieren">aufdecken</button>
-        <button class="card" data-open="0" data-t="Kleine Läden bleiben auf der Ware sitzen">aufdecken</button>
-        <button class="card" data-open="0" data-t="Mehr Rückgaben, mehr Kosten und Müll">aufdecken</button>
+        <button class="card" data-open="0" data-t="Der Markt soll selbst entscheiden dürfen">aufdecken</button>
+        <button class="card" data-open="0" data-t="Abholen, Kühlen und Sortieren macht Arbeit">aufdecken</button>
+        <button class="card" data-open="0" data-t="Das meiste wird zu Hause weggeworfen">aufdecken</button>
       </div>
     </div>
   </section>
@@ -160,9 +162,8 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
       <ul>
         <li>5 min: Tipp, Auflösung, Handzeichen, Diskussion.</li>
         <li>Karten erst aufdecken, wenn die Diskussion stockt.</li>
-        <li>Passt zu 8b, LB 2 Verbraucherschutz (Beginn 17.12.); kurz vor Weihnachten aktuell.</li>
-        <li>Warum online anders? Beim Fernabsatz sieht man die Ware vor dem Kauf nicht, deshalb das Widerrufsrecht (§ 312g BGB). Ausnahmen z. B. frische Lebensmittel.</li>
-        <li>Falls jemand fragt: Ist die Ware kaputt (Mangel), muss auch der Laden nachbessern oder ersetzen. Das ist Gewährleistung, kein Umtausch.</li>
+        <li>Fächerübergreifend: politische Bildung, Nachhaltigkeit.</li>
+        <li>Falls jemand fragt: 2024 kamen von den 9,1 Mio. Tonnen 4,74 Mio. aus Privathaushalten, rund 57 kg pro Kopf.</li>
       </ul>
     </div>
     <div class="hint">Leertaste oder Pfeiltasten zum Weiterschalten</div>
@@ -202,26 +203,6 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();show(cur-1)}
   if(e.key==='n'||e.key==='N'){const n=document.getElementById('notes');n.hidden=!n.hidden}
 });
-const fig=document.getElementById('fig');
-function draw(){
-  const W=fig.clientWidth,H=fig.clientHeight;
-  const k=Math.min(W/400,H/480),f='font-family="Comic Sans MS, Comic Neue, Chalkboard SE, sans-serif" font-weight="700" text-anchor="middle"';
-  fig.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Geschenkpaket mit Anhänger: Zurück?">
-  <g transform="translate(${W/2-200*k} ${H/2-240*k}) scale(${k})">
-    <ellipse cx="200" cy="470" rx="150" ry="10" fill="var(--line)"/>
-    <rect x="70" y="250" width="260" height="215" rx="8" fill="#d7261e" stroke="#14161a" stroke-width="4"/>
-    <rect x="55" y="200" width="290" height="60" rx="8" fill="#e8463e" stroke="#14161a" stroke-width="4"/>
-    <rect x="186" y="200" width="28" height="265" fill="#ffd23f" stroke="#14161a" stroke-width="3"/>
-    <path d="M200 200 C150 130 95 170 140 200 Z M200 200 C250 130 305 170 260 200 Z" fill="#ffd23f" stroke="#14161a" stroke-width="4"/>
-    <path d="M214 205 L262 112" stroke="#14161a" stroke-width="3"/>
-    <g transform="rotate(10 300 75)">
-      <rect x="225" y="30" width="160" height="90" rx="10" fill="#fff8d6" stroke="#14161a" stroke-width="4"/>
-      <circle cx="244" cy="75" r="7" fill="#fff" stroke="#14161a" stroke-width="3"/>
-      <text x="314" y="86" ${f} font-size="27" fill="#14161a">Zurück?</text>
-    </g>
-  </g></svg>`;
-}
-const ro=new ResizeObserver(draw);ro.observe(fig);
 show(0);
 }
 </script>

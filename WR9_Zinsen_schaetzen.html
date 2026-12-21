@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.000 € und 40 Jahre Zeit</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Comic Sans MS","Comic Neue",Arial,sans-serif;background:#EEF1F6;color:#1d1d1d}
+.wrap{max-width:1180px;margin:0 auto;padding:12px 18px}
+h1{font-size:32px;margin:2px 0 8px}
+.auftrag{font-size:25px;line-height:1.3;margin:0 0 10px;min-height:66px}
+svg{width:100%;height:auto;max-height:56vh;display:block;background:#FFFDF6;border-radius:12px;border:1.5px solid #D6DBE4}
+.zeile{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;min-height:54px}
+button,input{font-family:inherit;font-size:22px;min-height:50px;border-radius:12px;border:2px solid #263248;background:#fff;padding:8px 18px}
+button{cursor:pointer}button.main{background:#FFC000;font-weight:bold;border:3px solid #111}
+input{width:190px}
+.satz{font-size:23px;font-weight:bold;color:#00804A}
+.klein{font-size:16px;color:#555;margin:8px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>1.000 € und 40 Jahre Zeit</h1>
+<p class="auftrag" id="auftrag"></p>
+<svg id="bild" viewBox="0 0 1100 470" role="img" aria-label="Säulendiagramm: Guthaben in Euro über 40 Jahre"></svg>
+<div class="zeile" id="unten"></div>
+<p class="klein">Angenommen sind 5 % Zinsen in jedem Jahr. Auf einem Sparkonto gibt es zurzeit meist weniger. In 40 Jahren steigen auch die Preise. Steuern sind nicht eingerechnet.</p>
+</div>
+<script>
+const $ = id => document.getElementById(id), LOES = /loesung=1/.test(location.search);
+const K = 1000, P = 0.05, N = 40, MAX = 10000, L = 110, B = 410, H = 370, SCHRITT = 23.6;
+const BLAU = "#2E75B6", GRUEN = "#2E9E5B", ORANGE = "#E67E00";
+const guthaben = n => K * Math.pow(1 + P, n), y = v => B - Math.min(v, MAX) / MAX * H;
+const euro = v => Math.round(v).toString().replace(/\B(?=(\d{3})+$)/g, ".") + " €";
+const text = (x, h, t, a, g, f, fett) => `<text x="${x}" y="${h}" text-anchor="${a}" font-size="${g}" fill="${f || "#111"}"${fett ? ' font-weight="bold"' : ""}>${t}</text>`;
+const rechteck = (x, von, bis, f) => `<rect x="${x}" y="${y(bis)}" width="17" height="${Math.max(y(von) - y(bis), 0)}" fill="${f}"/>`;
+let tipps = [], jahr = -1, farben = false;
+
+function zeichne(){
+  let h = "", schilder = "", wert = "";     // wert = Betrag über der letzten Säule
+  for (let v = 0; v <= MAX; v += 2000) h += `<line x1="${L}" y1="${y(v)}" x2="1085" y2="${y(v)}" stroke="${v ? "#D6DBE4" : "#111"}" stroke-width="${v ? 1 : 2.5}"/>` + text(L - 10, y(v) + 6, euro(v), "end", 18);
+  for (let n = 0; n <= N; n += 10) h += text(L + 14 + n * SCHRITT, B + 26, n, "middle", 19);
+  h += text(1085, B + 50, "Jahre", "end", 19);
+  for (let n = 0; n <= jahr; n++) { const x = L + 5 + n * SCHRITT, g = guthaben(n), e = K * (1 + P * n);
+    h += farben ? rechteck(x, 0, K, BLAU) + rechteck(x, K, e, GRUEN) + rechteck(x, e, g, ORANGE) : rechteck(x, 0, g, BLAU);
+    if (n === jahr) wert = text(n === N ? x + 17 : x + 9, y(g) - 10, euro(g), n === N ? "end" : "middle", 27, "#111", true);
+    else if (farben && n && n % 10 === 0) h += text(x + 14, y(g) - 9, euro(g), "end", 20, "#111", true); }
+  tipps.forEach((t, i) => { const x = L + 15 + i * 175;
+    h += `<line x1="${L}" y1="${y(t)}" x2="1085" y2="${y(t)}" stroke="#C00000" stroke-width="2.5" stroke-dasharray="9 6"/>`;
+    schilder += `<rect x="${x}" y="${y(t) - 15}" width="162" height="30" rx="8" fill="#fff" stroke="#C00000" stroke-width="2"/>` + text(x + 81, y(t) + 6, `Tipp ${i + 1}: ${euro(t)}`, "middle", 17, "#C00000", true); });
+  h += schilder + wert;
+  if (farben) [["1.000 € eingezahlt", BLAU], ["2.000 € Zinsen auf das eingezahlte Geld", GRUEN], ["4.040 € Zinsen auf die Zinsen", ORANGE]].forEach((z, i) =>
+    h += `<rect x="150" y="${62 + i * 36}" width="24" height="24" fill="${z[1]}"/>` + text(184, 81 + i * 36, z[0], "start", 21, "#111", true));
+  $("bild").innerHTML = h;
+}
+function knopf(t, fn, haupt){ const b = document.createElement("button"); b.textContent = t; if (haupt) b.className = "main"; b.onclick = fn; $("unten").appendChild(b); return b; }
+function satz(t){ $("unten").insertAdjacentHTML("beforeend", `<span class="satz">${t}</span>`); }
+
+function start(){
+  tipps = []; jahr = -1; farben = false; zeichne();
+  $("auftrag").textContent = "Ein Azubi (20 Jahre) legt 1.000 € an. Er bekommt 5 % Zinsen im Jahr und hebt 40 Jahre lang nichts ab. Schätze sein Guthaben am Ende.";
+  $("unten").innerHTML = `<input id="ein" inputmode="numeric" placeholder="Tipp in €" aria-label="Tipp in Euro">`;
+  const dazu = () => { const v = parseInt($("ein").value.replace(/,.*$/, "").replace(/\D/g, ""), 10); $("ein").value = ""; $("ein").focus();
+    if (isNaN(v)) return; tipps.push(v); zeichne(); los.disabled = false; if (tipps.length === 5) { $("ein").disabled = true; plus.disabled = true; } };
+  const plus = knopf("Tipp eintragen", dazu), los = knopf("Auflösen", wachsen, true); los.disabled = true;
+  $("ein").onkeydown = e => { if (e.key === "Enter") dazu(); };
+}
+function wachsen(){
+  $("unten").innerHTML = ""; $("auftrag").textContent = "Das Guthaben wächst Jahr für Jahr.";
+  jahr = 0; zeichne();
+  const uhr = setInterval(() => { jahr++; zeichne(); if (jahr === N) { clearInterval(uhr);
+    const best = Math.min(...tipps.map(t => Math.abs(t - guthaben(N)))), nah = [...new Set(tipps.map((t, i) => Math.abs(t - guthaben(N)) === best ? "Tipp " + (i + 1) : ""))].filter(Boolean);
+    satz(`Nach 40 Jahren: rund 7.040 €. Am nächsten dran: ${nah.join(" und ")}`); knopf("Woraus besteht das Geld?", teilen, true); } }, 200);
+}
+function teilen(){
+  farben = true; tipps = []; zeichne(); $("unten").innerHTML = "";
+  $("auftrag").textContent = "Begründe: Das Guthaben wächst am Ende schneller als am Anfang.";
+  knopf("Lösung zeigen", loesung, true);
+}
+function loesung(){
+  $("unten").innerHTML = ""; satz("Im 1. Jahr gibt es 50 € Zinsen, im 40. Jahr rund 335 €, weil auch die Zinsen Zinsen bekommen.");
+  if (!LOES) knopf("Noch einmal", start);
+}
+if (LOES) { jahr = N; teilen(); loesung(); } else start();
+</script>
+</body>
+</html>
