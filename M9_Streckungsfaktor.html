@@ -50,9 +50,9 @@ function namen(k, strich, f){
   return D.map((p, i) => { const q = pkt(p, k), m = pkt(S, k), d = [q[0] - m[0], q[1] - m[1]], l = Math.hypot(...d);
     return text(q[0] + d[0] / l * 19, q[1] + d[1] / l * 17 + 7, ECKEN[i] + strich, f); }).join("");
 }
-function zeichne(k, kleine){          // k = null: nur Urbild; kleine = Fortschritt der vier blauen Dreiecke (0 bis 4)
+function zeichne(k, kleine){          // k = null: nur Urbild mit Strahlen von Z; kleine = Fortschritt der vier blauen Dreiecke (0 bis 4)
   let h = "";
-  if (k !== null) D.forEach(p => { const a = pkt(p, Math.min(k, 0) * 1.0), b = pkt(p, Math.max(k, 1));
+  D.forEach(p => { const a = pkt(p, Math.min(k, 0) * 1.0), b = pkt(p, Math.max(k, 1));
     h += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#8A8F99" stroke-width="1.5" stroke-dasharray="6 5"/>`; });
   h += poly(D.map(p => pkt(p, 1)), BLAU, BLAU, .35);
   if (k) h += poly(D.map(p => pkt(p, k)), ORANGE, ORANGE, .15);
