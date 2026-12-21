@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Der Streckungsfaktor k</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Comic Neue","Comic Sans MS",Arial,sans-serif;background:#EEF1F6;color:#1d1d1d}
+.wrap{max-width:860px;margin:0 auto;padding:14px}
+h1{font-size:28px;margin:6px 0 10px}
+.karte{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.fort{font-size:17px;color:#555;margin:0 0 6px}
+.auftrag{font-size:21px;margin:0 0 10px;min-height:56px}
+svg{width:100%;height:auto;display:block;background:#FFFDF6;border-radius:12px;border:1.5px solid #D6DBE4}
+.regler{display:flex;align-items:center;gap:14px;font-size:22px;margin:12px 0 4px}
+.regler input{flex:1;min-width:180px;height:40px}
+.regler b{min-width:110px}
+.zeile{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{font-family:inherit;font-size:20px;padding:10px 18px;border-radius:12px;border:2px solid #263248;background:#fff;cursor:pointer;min-height:48px}
+.btn.main{background:#FFC000;font-weight:bold;border:3px solid #111}
+.rm{font-size:20px;margin-top:10px;min-height:54px}
+.ok{color:#00804A;font-weight:bold}.falsch{color:#B00000;font-weight:bold}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Der Streckungsfaktor k</h1>
+<div class="karte">
+  <p class="fort" id="fort"></p>
+  <p class="auftrag" id="auftrag"></p>
+  <svg id="bild" viewBox="0 0 700 340" role="img" aria-label="Dreieck ABC, Streckungszentrum Z und Bilddreieck"></svg>
+  <div class="regler" id="regler" hidden><b id="kwert"></b><input id="k" type="range" min="-2" max="2" step="0.25" value="2" aria-label="Streckungsfaktor k"></div>
+  <div class="zeile" id="knoepfe"></div>
+  <div class="rm" id="rm" aria-live="polite"></div>
+</div>
+</div>
+<script>
+const $ = id => document.getElementById(id), LOES = /loesung=1/.test(location.search);
+const BLAU = "#2E75B6", ORANGE = "#D35400";
+const Z = [350, 170], D = [[95, 30], [152, 18], [112, -62]], ECKEN = ["A", "B", "C"];   // Lage der Ecken von Z aus (y nach unten)
+const S = [0, 1].map(i => (D[0][i] + D[1][i] + D[2][i]) / 3);
+const zahl = k => String(k).replace(".", ",").replace("-", "−");
+const pkt = (p, k) => [Z[0] + k * p[0], Z[1] + k * p[1]];
+const poly = (ps, f, r, o) => `<polygon points="${ps.map(p => p.join(",")).join(" ")}" fill="${f}" fill-opacity="${o}" stroke="${r}" stroke-width="3" stroke-linejoin="round"/>`;
+const text = (x, y, t, f) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="21" font-weight="bold" fill="${f}">${t}</text>`;
+
+function namen(k, strich, f){
+  return D.map((p, i) => { const q = pkt(p, k), m = pkt(S, k), d = [q[0] - m[0], q[1] - m[1]], l = Math.hypot(...d);
+    return text(q[0] + d[0] / l * 19, q[1] + d[1] / l * 17 + 7, ECKEN[i] + strich, f); }).join("");
+}
+function zeichne(k, kleine){          // k = null: nur Urbild; kleine = Fortschritt der vier blauen Dreiecke (0 bis 4)
+  let h = "";
+  if (k !== null) D.forEach(p => { const a = pkt(p, Math.min(k, 0) * 1.0), b = pkt(p, Math.max(k, 1));
+    h += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#8A8F99" stroke-width="1.5" stroke-dasharray="6 5"/>`; });
+  h += poly(D.map(p => pkt(p, 1)), BLAU, BLAU, .35);
+  if (k) h += poly(D.map(p => pkt(p, k)), ORANGE, ORANGE, .15);
+  if (kleine) for (let n = 0; n < 4; n++) {
+    const t = Math.min(Math.max(kleine - n, 0), 1); if (!t) continue;
+    const ziel = n < 3 ? [D[n][0] + S[0], D[n][1] + S[1]] : [2 * S[0], 2 * S[1]];      // Schwerpunkt am Ziel (k = 2)
+    const m = [0, 1].map(i => S[i] + t * (ziel[i] - S[i])), w = n < 3 ? 0 : Math.PI * t;
+    h += poly(D.map(p => { const x = p[0] - S[0], y = p[1] - S[1];
+      return pkt([m[0] + x * Math.cos(w) - y * Math.sin(w), m[1] + x * Math.sin(w) + y * Math.cos(w)], 1); }), BLAU, "#1D4E7C", .45);
+  }
+  h += `<circle cx="${Z[0]}" cy="${Z[1]}" r="5" fill="#111"/>` + text(Z[0], Z[1] + 30, "Z", "#111") + namen(1, "", BLAU);
+  if (k && k !== 1) h += namen(k, "′", ORANGE);
+  $("bild").innerHTML = h;
+}
+function lauf(dauer, schritt, fertig){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { schritt(1); fertig(); return; }
+  const t0 = performance.now();
+  (function f(t){ const x = Math.min(Math.max((t - t0) / dauer, 0), 1); schritt(x); x < 1 ? requestAnimationFrame(f) : fertig(); })(t0);
+}
+function knopf(t, fn, haupt){ const b = document.createElement("button"); b.className = "btn" + (haupt ? " main" : ""); b.textContent = t; b.onclick = fn; $("knoepfe").appendChild(b); }
+function melde(t, art){ $("rm").className = "rm " + (art || ""); $("rm").textContent = t; }
+function kopf(n, auftrag){ $("fort").textContent = n ? `Schritt ${n} von 3` : ""; $("auftrag").textContent = auftrag; $("knoepfe").innerHTML = ""; melde(""); }
+
+// 1 Schätzen, danach die Auflösung
+function schaetzen(){
+  kopf(1, "Das blaue Dreieck wird mit k = 2 gestreckt: Alle Seiten werden doppelt so lang. Schätze: Das blaue Dreieck passt … in das neue Dreieck.");
+  zeichne(null);
+  [2, 3, 4, 8].forEach(n => knopf(n + "-mal", () => aufloesen(n)));
+}
+function aufloesen(tipp){
+  $("knoepfe").innerHTML = ""; melde("Dein Tipp: " + tipp + "-mal");
+  lauf(1800, x => zeichne(1 + x), () => lauf(4400, x => zeichne(2, 4 * x), () => {
+    melde((tipp === 4 ? "Dein Tipp stimmt: 4-mal. " : `Dein Tipp: ${tipp}-mal. Es sind 4. `) + "Doppelt so lang und doppelt so hoch: 2 · 2 = 4.", tipp === 4 ? "ok" : "");
+    knopf("Weiter", gleichGross, true); }));
+}
+
+// 2 und 3 Regler
+let k = 2;
+function stelle(){ k = +$("k").value; $("kwert").textContent = "k = " + zahl(k); zeichne(k);
+  melde(k === 0 ? "k = 0 ist nicht erlaubt: Alle Punkte würden auf Z fallen." : ""); }
+$("k").addEventListener("input", stelle);
+function gleichGross(){
+  kopf(2, "Stelle k so ein, dass das Dreieck gleich groß bleibt. Finde beide Lösungen.");
+  $("regler").hidden = false; $("k").value = 2; stelle();
+  const da = new Set();
+  knopf("Prüfen", () => {
+    if (k === 0) return;
+    if (Math.abs(k) !== 1) return melde(Math.abs(k) > 1 ? "Das neue Dreieck ist noch zu groß." : "Das neue Dreieck ist noch zu klein.", "falsch");
+    da.add(k);
+    if (da.size < 2) return melde(`Richtig: k = ${zahl(k)}. Finde noch die zweite Lösung.`, "ok");
+    $("knoepfe").innerHTML = ""; $("k").disabled = true;
+    melde("Richtig: k = 1 und k = −1. Bei k = 1 bleibt das Dreieck liegen, bei k = −1 liegt es auf der anderen Seite von Z.", "ok");
+    knopf("Weiter", andereSeite, true);
+  }, true);
+}
+function andereSeite(){
+  kopf(3, "Stelle k so ein, dass das Dreieck kleiner wird und auf der anderen Seite von Z liegt.");
+  $("k").disabled = false; $("k").value = 2; stelle();
+  knopf("Prüfen", () => {
+    if (k === 0) return;
+    if (k > 0) return melde("Das neue Dreieck liegt noch auf der gleichen Seite von Z.", "falsch");
+    if (k <= -1) return melde("Die Seite stimmt. Das neue Dreieck ist aber noch nicht kleiner.", "falsch");
+    $("knoepfe").innerHTML = ""; $("k").disabled = true;
+    melde(`Richtig: k = ${zahl(k)}. Das klappt mit jedem k zwischen −1 und 0.`, "ok");
+    knopf("Fertig", ende, true);
+  }, true);
+}
+function ende(){
+  kopf(0, "Geschafft! Vervollständige jetzt den Merksatz auf deinem Blatt.");
+  $("k").disabled = false; stelle();
+  knopf("Noch einmal", () => { $("regler").hidden = true; schaetzen(); });
+}
+if (LOES) { kopf(0, "Lösung"); zeichne(2, 4);
+  $("rm").innerHTML = "1) 4-mal, denn 2 · 2 = 4<br>2) k = 1 und k = −1<br>3) jedes k zwischen −1 und 0, z. B. k = −0,5"; }
+else schaetzen();
+</script>
+</body>
+</html>
