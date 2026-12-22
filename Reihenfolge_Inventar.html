@@ -40,8 +40,8 @@ const HINW = {
  'Gebäude (BVG)':'wird etwa 50 Jahre genutzt',
  'Maschinen (MA)':'wird etwa 12 Jahre genutzt',
  'Fuhrpark (FP)':'wird etwa 6 Jahre genutzt',
- 'Büromaschinen (BM)':'Büro (Computer, Drucker): kommt zum Schluss, zuerst die Büromaschinen',
- 'Büromöbel und Geschäftsausstattung (BGA)':'Büro (Schreibtische, Regale): kommt ganz zum Schluss',
+ 'Büromaschinen (BM)':'Büro: Computer, Drucker',
+ 'Büromöbel und Geschäftsausstattung (BGA)':'Büro: Schreibtische, Regale',
  'Langfristige Bankverbindlichkeiten (LBKV)':'Darlehen der Bank, Laufzeit 10 Jahre',
  'Kurzfristige Bankverbindlichkeiten (KBKV)':'Kredit der Bank, fällig in 4 Monaten',
  'Verbindlichkeiten aus L. u. L. (VE)':'Rechnung eines Lieferanten, fällig in 30 Tagen'
@@ -51,7 +51,7 @@ function txt(t){return t+(HINW[t]?'<small>'+HINW[t]+'</small>':'');}
 const STOPP = parseInt(new URLSearchParams(location.search).get('runden'))||0;
 let weiter=false;
 const FEST = [
- {titel:'Runde 1: Anlagevermögen', fall:'Eine Firma besitzt alles, was es im Anlagevermögen gibt. Unter jedem Posten steht, wie lange er im Betrieb bleibt.', posten:AV, regel:0,
+ {titel:'Runde 1: Anlagevermögen', fall:'Eine Firma besitzt alles, was es im Anlagevermögen gibt. Unter jedem Posten steht, wie lange er im Betrieb bleibt. Das Büro steht immer am Schluss: erst BM, dann BGA.', posten:AV, regel:0,
   satz:'Nach <b>Nutzungsdauer</b>: Was am längsten im Betrieb bleibt, steht oben. Das Büro kommt zum Schluss: erst Büromaschinen, dann Büromöbel (BGA).'},
  {titel:'Runde 2: Umlaufvermögen', fall:'Jetzt das Umlaufvermögen.', posten:UV, regel:1,
   satz:'Nach <b>Liquidität</b>: Je schneller es zu Bargeld wird, desto weiter unten. Der Kassenbestand ist schon Bargeld und steht ganz unten.'},
